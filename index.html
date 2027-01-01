@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="style.css">
 <script src="app.js" defer></script>
 </head>
-<body>
+<body class="launcher-view">
 <div class="shell">
 <header>
   <a class="brand" href="#" aria-label="SUDO home"><span class="mark">&gt;_</span><strong>SUDO</strong><span class="brand-caption">CYBER SECURITY<br>SOCIETY / SUIIT</span></a>
@@ -17,16 +17,20 @@
 </header>
 <main>
 <section id="home" class="launcher" aria-labelledby="main-title">
-  <div class="hero">
-    <p class="eyebrow"><span class="line"></span> SUIIT CYBER SECURITY SOCIETY</p>
-    <h1 id="main-title" tabindex="-1">SUDO<span>.</span></h1>
-    <p class="subtitle">Launch the club portal, explore with commands, or follow the clues through campus.</p>
+  <p class="boot-brand">SUDO.OS</p>
+  <div class="boot-console" aria-label="Startup log">
+    <p class="boot-prompt"><span>guest@suiit</span>:$ ./boot.sh</p>
+    <ol id="boot-log" aria-hidden="true"></ol>
+    <p id="boot-announcement" class="sr-only" role="status"></p>
   </div>
-  <div class="mode-label">SELECT A MODE</div>
-  <div class="modes">
-    <a href="#normal" class="mode"><span class="glyph" aria-hidden="true">▤</span><span class="mode-text"><strong>Normal</strong><span>Browse the society, activities and ways to get involved.</span></span><span class="action">Open portal</span></a>
-    <a href="#terminal" class="mode"><span class="glyph" aria-hidden="true">&gt;_</span><span class="mode-text"><strong>Terminal</strong><span>Explore SUDO through a simulated command line.</span></span><span class="action">Launch terminal</span></a>
-    <a href="#game" class="mode game-card"><span class="glyph" aria-hidden="true">⌖</span><span class="mode-text"><strong>Game</strong><span>Check in at the security desk and collect your campus map.</span></span><span class="action">Enter campus</span></a>
+  <button id="skip" class="skip-boot" type="button" hidden>Skip boot</button>
+  <div id="boot-ready">
+    <h1 id="main-title" tabindex="-1">Welcome to SUDO.OS<span>.</span></h1>
+    <nav class="mode-buttons" aria-label="Select a mode">
+      <a href="#normal">Normal</a>
+      <a href="#terminal">Terminal</a>
+      <a href="#game">Game</a>
+    </nav>
   </div>
 </section>
 <section id="normal" class="screen" aria-labelledby="normal-title" hidden>
@@ -81,14 +85,5 @@ Type help to see the available commands.</div>
 </main>
 <footer><span>SAMBALPUR UNIVERSITY INSTITUTE OF INFORMATION TECHNOLOGY</span><button id="restart" type="button">Replay boot</button></footer>
 </div>
-<dialog id="boot" aria-labelledby="boot-title">
-  <div class="boot-panel">
-    <span class="mark" aria-hidden="true">&gt;_</span>
-    <h2 id="boot-title">Booting SUDO</h2>
-    <p id="boot-status" role="status">Initializing campus portal…</p>
-    <progress id="progress" max="100" value="12" aria-label="Boot progress"></progress>
-    <button id="skip" type="button" autofocus>Skip boot</button>
-  </div>
-</dialog>
 </body>
 </html>

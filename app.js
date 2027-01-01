@@ -1,58 +1,79 @@
-const boot = document.querySelector('#boot');
-const progress = document.querySelector('#progress');
-const bootStatus = document.querySelector('#boot-status');
-const systemState = document.querySelector('#system-state');
 const transcript = document.querySelector('#transcript');
 const commandInput = document.querySelector('#command');
+const bootLog = document.querySelector('#boot-log');
+const bootAnnouncement = document.querySelector('#boot-announcement');
+const ready = document.querySelector('#boot-ready');
+const skipBoot = document.querySelector('#skip');
+let bootTimer;
 const rooms = ['home', 'normal', 'terminal', 'game'];
 
 function route(focus = true) {
   const destination = location.hash.slice(1);
   const current = rooms.includes(destination) ? destination : 'home';
   for (const room of rooms) document.getElementById(room).hidden = room !== current;
-  if (focus) document.querySelector('#' + current + ' [tabindex="-1"]').focus();
+  document.body.classList.toggle('launcher-view', current === 'home');
+  if (focus && (current !== 'home' || !ready.hidden)) document.querySelector('#' + current + ' [tabindex="-1"]').focus();
 }
 window.addEventListener('hashchange', () => route());
 route(false);
 
-let timer;
-function finishBoot() {
-  clearInterval(timer);
-  if (boot.open) boot.close();
-  systemState.textContent = 'SYSTEM READY';
-  route();
+const bootMessages = [
+  ['BOOT', 'Initializing SUDO.OS'],
+  [' OK ', 'Guest session ready'],
+  [' OK ', 'Club portal loaded'],
+  [' OK ', 'Terminal loaded'],
+  [' OK ', 'Campus map loaded'],
+  ['DONE', 'Choose a mode']
+];
+
+function addBootLine(index) {
+  const [status, message] = bootMessages[index];
+  const line = document.createElement('li');
+  const label = document.createElement('span');
+  label.textContent = '[' + status + ']';
+  line.append(label, ' ' + message);
+  bootLog.append(line);
 }
-function startBoot() {
-  if (typeof boot.showModal !== 'function') return;
-  const stages = [
-    [12, 'Initializing campus portal…'],
-    [48, 'Loading mode selector…'],
-    [80, 'Checking campus map…'],
-    [100, 'Ready.']
-  ];
-  let stage = 0;
-  function update() {
-    const [value, label] = stages[stage];
-    progress.value = value;
-    bootStatus.textContent = label;
+
+function finishBoot(moveFocus = false) {
+  clearInterval(bootTimer);
+  for (let index = bootLog.children.length; index < bootMessages.length; index += 1) {
+    addBootLine(index);
   }
-  systemState.textContent = 'BOOTING';
-  update();
-  boot.showModal();
-  const interval = matchMedia('(prefers-reduced-motion: reduce)').matches ? 100 : 390;
-  timer = setInterval(() => {
-    stage += 1;
-    if (stage === stages.length) finishBoot();
-    else update();
-  }, interval);
+  skipBoot.hidden = true;
+  ready.hidden = false;
+  bootAnnouncement.textContent = 'Boot complete. Normal, Terminal and Game are ready.';
+  if (moveFocus) document.querySelector('#main-title').focus();
 }
-document.querySelector('#skip').addEventListener('click', finishBoot);
-document.querySelector('#restart').addEventListener('click', startBoot);
-boot.addEventListener('cancel', event => {
-  event.preventDefault();
-  finishBoot();
+
+function startBoot(moveFocus = false) {
+  clearInterval(bootTimer);
+  bootLog.textContent = '';
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    finishBoot(moveFocus);
+    return;
+  }
+  ready.hidden = true;
+  skipBoot.hidden = false;
+  bootAnnouncement.textContent = 'Booting SUDO.OS.';
+  if (moveFocus) skipBoot.focus();
+  let index = 0;
+  addBootLine(index);
+  bootTimer = setInterval(() => {
+    index += 1;
+    addBootLine(index);
+    if (index === bootMessages.length - 1) finishBoot(document.activeElement === skipBoot);
+  }, 260);
+}
+
+skipBoot.addEventListener('click', () => finishBoot(true));
+document.querySelector('#restart').addEventListener('click', () => {
+  location.hash = '';
+  route(false);
+  startBoot(true);
 });
 if (!location.hash) startBoot();
+else finishBoot();
 
 const output = new Map([
   ['help', 'help · about · map · status · normal · play · clear · exit'],
