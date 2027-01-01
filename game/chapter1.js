@@ -19,7 +19,7 @@ export const clues = {
   note: {
     name: 'Mira’s note',
     content: encodedNote,
-    detail: 'Mira copied this string from beneath the message. Take it to the decoder in your Evidence Bag.',
+    detail: 'Mira copied this string from beneath the message. Open the case file on the Admin laptop to decode it.',
   },
 };
 
@@ -35,9 +35,9 @@ export function restoreProgress(raw) {
   }
 }
 
-export function recordClue(progress, id) {
+export function recordClue(progress, id, sourceOn = progress.computerOn) {
   if (!progress.mapTaken || !Object.hasOwn(clues, id) || progress.found.includes(id)) return progress;
-  if (id === 'computer' && !progress.computerOn) return progress;
+  if (id === 'computer' && !sourceOn) return progress;
   return { ...progress, found: [...progress.found, id] };
 }
 
@@ -63,16 +63,16 @@ export function objective(progress) {
   if (progress.completed) return 'Visit the attendance kiosk';
   if (!progress.mapTaken) return 'Take the map at security reception';
   if (progress.found.length < 3) return 'Inspect the Admin Office';
-  return 'Decode Mira’s note in your Evidence Bag';
+  return 'Sit at the laptop and open the case file';
 }
 
 export function hintFor(progress) {
   if (!progress.mapTaken) return 'Use the Entry gate. The security desk is just inside on your left.';
   if (progress.completed) return 'The attendance kiosk is near the Exit gate. Open your map to see the marker.';
   if (!progress.found.includes('noticeboard')) return 'Look for the red cancellation notice on the inside wall of the Admin Office.';
-  if (!progress.found.includes('computer')) return 'Inspect the monitor at the far end of the office. If it is dark, switch it on.';
+  if (!progress.found.includes('computer')) return 'Sit at the admin computer or laptop. In Inbox, open the revalidation message and view its saved page.';
   if (!progress.found.includes('note')) return 'Look for the small paper on the desk, to the right of the monitor.';
-  return 'Open Evidence Bag, load Mira’s note in the Base64 decoder, and enter what it says in the location field.';
+  return 'Sit at the Admin laptop and open Case file. Load Mira’s note in the Base64 decoder, then enter the decoded location.';
 }
 
 // Reject interaction through walls and doors which are outside the line of sight.
@@ -97,6 +97,7 @@ export function focusObject(position, yaw, pitch, progress) {
   for (const target of hotspots) {
     if (Math.abs(target.floor * layout.storey - position.y) > 0.7) continue;
     if (Object.hasOwn(clues, target.id) && !progress.mapTaken) continue;
+    if (target.id === 'note' && progress.found.includes('note')) continue;
     const absolute = [target.at[0], target.at[1] + target.floor * layout.storey, target.at[2]];
     const offset = [absolute[0] - position.x, absolute[1] - (position.y + eyeHeight), absolute[2] - position.z];
     const distance = Math.hypot(...offset);

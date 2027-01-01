@@ -1,5 +1,3 @@
-const transcript = document.querySelector('#transcript');
-const commandInput = document.querySelector('#command');
 const bootLog = document.querySelector('#boot-log');
 const bootAnnouncement = document.querySelector('#boot-announcement');
 const ready = document.querySelector('#boot-ready');
@@ -7,6 +5,10 @@ const skipBoot = document.querySelector('#skip');
 let bootTimer;
 const rooms = ['home', 'normal', 'terminal', 'game'];
 let gameModule;
+let terminalModule;
+let normalModule;
+const normalRoot = document.querySelector('#normal-root');
+const terminalRoot = document.querySelector('#terminal-root');
 let routeVersion = 0;
 const campusRoot = document.querySelector('#campus-root');
 
@@ -21,17 +23,52 @@ async function openCampus(version) {
   }
 }
 
+async function openTerminal(version) {
+  try {
+    terminalModule ??= await import('./terminal/Desktop.jsx');
+    if (version !== routeVersion) return;
+    terminalModule.mountTerminal(terminalRoot, {
+      onNormal: () => { location.hash = '#normal'; },
+      onExit: () => { location.hash = ''; },
+      onRestart: restartBoot,
+    });
+  } catch (error) {
+    if (version !== routeVersion) return;
+    terminalRoot.textContent = 'SUDO.OS could not load. Reload to try again.';
+    console.error(error);
+  }
+}
+
+async function openNormal(version, section, focus) {
+  try {
+    normalModule ??= await import('./normal/Society.jsx');
+    if (version === routeVersion) normalModule.mountNormal(normalRoot, section, focus);
+  } catch (error) {
+    if (version !== routeVersion) return;
+    normalRoot.textContent = 'The society page could not load. Reload to try again.';
+    console.error(error);
+  }
+}
+
 function route(focus = true) {
   const destination = location.hash.slice(1);
-  const current = rooms.includes(destination) ? destination : 'home';
+  const normalSection = destination.startsWith('normal/') ? destination.slice(7) : '';
+  const current = normalSection ? 'normal' : rooms.includes(destination) ? destination : 'home';
   for (const room of rooms) document.getElementById(room).hidden = room !== current;
+  document.body.classList.toggle('normal-view', current === 'normal');
   document.body.classList.toggle('launcher-view', current === 'home');
   document.body.classList.toggle('game-view', current === 'game');
+  document.body.classList.toggle('terminal-view', current === 'terminal');
   routeVersion += 1;
+  if (current === 'normal') openNormal(routeVersion, normalSection, focus);
+  else normalModule?.unmountNormal();
   if (current === 'game') openCampus(routeVersion);
   else gameModule?.unmountCampus();
-  if (focus && current === 'game') document.querySelector('#game .back').focus();
-  else if (focus && (current !== 'home' || !ready.hidden)) document.querySelector('#' + current + ' [tabindex="-1"]').focus();
+  if (current === 'terminal') openTerminal(routeVersion);
+  else terminalModule?.unmountTerminal();
+  if (focus && current === 'terminal') terminalRoot.focus();
+  else if (focus && current === 'game') document.querySelector('#game .back').focus();
+  else if (focus && current === 'home' && !ready.hidden) document.querySelector('#' + current + ' [tabindex="-1"]').focus();
 }
 window.addEventListener('hashchange', () => route());
 route(false);
@@ -86,42 +123,11 @@ function startBoot(moveFocus = false) {
 }
 
 skipBoot.addEventListener('click', () => finishBoot(true));
-document.querySelector('#restart').addEventListener('click', () => {
+function restartBoot() {
   location.hash = '';
   route(false);
   startBoot(true);
-});
+}
+document.querySelector('#restart').addEventListener('click', restartBoot);
 if (!location.hash) startBoot();
 else finishBoot();
-
-const output = new Map([
-  ['help', 'help · about · map · status · normal · play · clear · exit'],
-  ['about', 'SUDO is the Cyber Security Society at SUIIT. Explore workshops, CTFs and research in Normal Mode.'],
-  ['map', 'Ground floor: Security Desk, Admin Office, Attendance Kiosk\nFirst floor: Library, Exam Cell\nSecond floor: Lab 02, CCTV Room'],
-  ['status', 'Portal ready. Guest session active.']
-]);
-const destinations = new Map([['normal', '#normal'], ['play', '#game'], ['exit', '#']]);
-function runCommand(value) {
-  const command = value.trim().toLowerCase();
-  commandInput.value = '';
-  if (!command) return;
-  if (destinations.has(command)) {
-    location.hash = destinations.get(command);
-    return;
-  }
-  if (command === 'clear') transcript.textContent = '';
-  else {
-    const label = output.has(command) ? command : 'unrecognized command';
-    const reply = output.get(command) ?? 'Try help for the command list.';
-    transcript.textContent = (transcript.textContent + '\n\n$ ' + label + '\n' + reply).slice(-7000);
-    transcript.scrollTop = transcript.scrollHeight;
-  }
-  commandInput.focus();
-}
-document.querySelector('#command-form').addEventListener('submit', event => {
-  event.preventDefault();
-  runCommand(commandInput.value);
-});
-for (const button of document.querySelectorAll('[data-command]')) {
-  button.addEventListener('click', () => runCommand(button.dataset.command));
-}
