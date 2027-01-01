@@ -1,133 +1,97 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { clues, decodeNote, encodedNote, flag, hintFor, submitLocation } from './chapter1.js';
-import { cameraPlacements } from './propLayout.js';
+import { clues, decodeNote, encodedNote, flag, submitLocation } from './chapter1.js';
 
-const headline = {
-  reception: 'Security Reception', noticeboard: 'Open house noticeboard', computer: 'Admin workstation',
-  note: 'Mira’s note', mira: 'Mira · Student volunteer', phone: 'Guest phone',
-  bag: 'Evidence Bag', hint: 'Mira’s hint', kiosk: 'Attendance kiosk',
-  servers: 'Server Room', cctv: 'CCTV console', quality: 'Graphics',
-};
-
-function EvidenceBag({ progress, onProgress }) {
+export function LaptopCase({ progress, onProgress }) {
   const [input, setInput] = useState('');
   const [decoded, setDecoded] = useState(null);
   const [answer, setAnswer] = useState('');
   const [feedback, setFeedback] = useState('');
-  const noteAvailable = progress.found.includes('note');
-  function verify(event) {
-    event.preventDefault();
-    const result = submitLocation(progress, answer);
-    setFeedback(result.message);
-    onProgress(result.progress);
-  }
-  return <>
-    {progress.found.length ? <ul className="case-evidence">
-      {progress.found.map(id => <li key={id}><strong>{clues[id].name}</strong><code>{clues[id].content}</code></li>)}
-    </ul> : <p>None collected yet. Evidence you inspect will appear here.</p>}
-    <form onSubmit={event => {
-      event.preventDefault();
-      setDecoded(decodeNote(input) ?? 'This is not valid Base64 text.');
-    }}>
-      <label htmlFor="decode-input">Base64 decoder</label>
-      {noteAvailable && <button type="button" onClick={() => { setInput(encodedNote); setDecoded(null); }}>Load Mira’s note</button>}
-      <input id="decode-input" maxLength={256} value={input} onChange={event => setInput(event.target.value)} placeholder="Enter the encoded text" spellCheck={false} autoComplete="off" />
-      <button type="submit">Decode</button>
-      {decoded !== null && <output className="case-result" aria-live="polite">{decoded}</output>}
-    </form>
-    {!progress.completed && <form onSubmit={verify}>
-      <label htmlFor="location-answer">Where does the note point?</label>
-      <input id="location-answer" maxLength={80} value={answer} onChange={event => setAnswer(event.target.value)} autoComplete="off" />
-      <button type="submit">Submit location</button>
-      {feedback && <output aria-live="polite">{feedback}</output>}
-    </form>}
-    {progress.completed && <section className="case-reward" aria-label="Chapter completed">
-      <strong>Chapter 1 complete</strong>
-      <code>{flag}</code>
-      <h3>About SUDO</h3>
-      <p>SUDO is SUIIT’s Cyber Security Society. It brings students together to learn ethical security, practice with fictional cases, and share what they discover.</p>
-      <p>The attendance kiosk is marked on your campus map. Chapter 2 begins there.</p>
-    </section>}
-  </>;
-}
-
-function CameraDirectory() {
-  const [selected, setSelected] = useState(0);
-  const cameras = ['Entrance plaza', 'Admin corridor', 'Central garden', 'Exit gate', 'Upper hall'];
-  return <>
-    <p>Fictional camera directory. Archive review opens in a later chapter.</p>
-    <div className="case-row">
-      {cameras.map((camera, i) => <button key={camera} aria-pressed={i === selected} onClick={() => setSelected(i)} type="button">{camera}</button>)}
+  return <section className="laptop-case" aria-label="Account Zero case file">
+    <div className="laptop-evidence">
+      <h2>Case file</h2>
+      <strong>{progress.found.length}/3 clues</strong>
+      <ul>{Object.entries(clues).map(([id, clue]) => <li key={id}>
+        <b>{clue.name}</b>
+        {progress.found.includes(id) ? <code>{clue.content}</code> : <small>Awaiting evidence</small>}
+      </li>)}</ul>
     </div>
-    <div className="camera-status"><code>{cameraPlacements[selected].name}</code><strong>Channel online</strong></div>
-  </>;
+    <div className="laptop-analysis">
+      {progress.completed ? <section className="case-reward" aria-label="Chapter completed">
+        <h2>Chapter 1 complete</h2><code>{flag}</code>
+        <h3>About SUDO</h3>
+        <p>SUDO is SUIIT’s Cyber Security Society. Students learn ethical security together through workshops, practice cases and shared projects.</p>
+        <p>The attendance kiosk is marked on your campus map.</p>
+      </section> : <>
+        <form onSubmit={event => {
+          event.preventDefault();
+          setDecoded(decodeNote(input) ?? 'Enter valid Base64 text.');
+        }}>
+          <label htmlFor="decode-input">Base64 decoder</label>
+          <div className="laptop-form-row">
+            <input id="decode-input" maxLength={256} value={input} onChange={event => setInput(event.target.value)}
+              placeholder="Encoded text" spellCheck={false} autoComplete="off" />
+            <button type="submit">Decode</button>
+          </div>
+          {progress.found.includes('note') && <button type="button" onClick={() => { setInput(encodedNote); setDecoded(null); }}>Load Mira’s note</button>}
+          {decoded !== null && <output aria-live="polite">{decoded}</output>}
+        </form>
+        <form onSubmit={event => {
+          event.preventDefault();
+          const result = submitLocation(progress, answer);
+          setFeedback(result.message);
+          onProgress(result.progress);
+        }}>
+          <label htmlFor="location-answer">Where does the note point?</label>
+          <div className="laptop-form-row">
+            <input id="location-answer" maxLength={80} value={answer} onChange={event => setAnswer(event.target.value)} autoComplete="off" />
+            <button type="submit" className="desktop-primary">Submit location</button>
+          </div>
+          {feedback && <output aria-live="polite">{feedback}</output>}
+        </form>
+      </>}
+    </div>
+  </section>;
 }
 
-export function CasePanel({ panel, progress, onProgress, onClose, onMap, cinematic, onQuality }) {
-  const dialog = useRef(null);
+export function CampusPhone({ tab, setTab, messages, progress, onClose, onHint }) {
+  return <aside className="campus-phone" aria-label="In-game phone">
+    <div className="phone-status"><span>16:40</span><span>Campus</span><button type="button" onClick={onClose} aria-label="Put phone away">×</button></div>
+    <nav aria-label="Phone apps">
+      <button type="button" aria-pressed={tab === 'messages'} onClick={() => setTab('messages')}>Messages</button>
+      <button type="button" aria-pressed={tab === 'inventory'} onClick={() => setTab('inventory')}>Evidence</button>
+    </nav>
+    <div className="phone-content">
+      {tab === 'messages' ? <>
+        <h2>Messages</h2>
+        {messages.map(({ id, from, body }) => <article key={id}><h3>{from}</h3><p>{body}</p></article>)}
+        <article><h3>Guest invitation</h3><p>SUDO Open House</p></article>
+      </> : <>
+        <h2>Evidence Bag</h2>
+        <p>{progress.found.length}/3 clues logged on the Admin laptop.</p>
+        <ul>{progress.mapTaken && <li>Campus map</li>}
+          {progress.found.map(id => <li key={id}>{clues[id].name}</li>)}</ul>
+      </>}
+    </div>
+    <button type="button" className="phone-hint" onClick={onHint}>Ask Mira for a hint</button>
+  </aside>;
+}
+
+export function Instructions({ onClose, cinematic, onQuality, canRender }) {
+  const ref = useRef(null);
   useEffect(() => {
-    const element = dialog.current;
-    element.showModal();
-    return () => element.close();
+    const dialog = ref.current;
+    dialog.showModal();
+    return () => dialog.close();
   }, []);
-  const object = clues[panel];
-  let content;
-  if (object && (panel !== 'computer' || progress.computerOn)) content = <>
-    <p>{object.detail}</p><code className="case-reading">{object.content}</code>
-  </>;
-  switch (panel) {
-    case 'reception':
-      content = <>
-        <p>“Welcome to SUIIT. Take a map before you head in. Someone circled Lab 02 in blue. If you’re here for the open house, check the Admin Office first.”</p>
-        <button type="button" onClick={() => { onProgress({ ...progress, mapTaken: true }); onMap(); }}>
-          {progress.mapTaken ? 'Open campus map' : 'Take campus map'}
-        </button>
-      </>;
-      break;
-    case 'computer':
-      content = <>{progress.computerOn ? content : <p>The monitor is dark. Switch on the workstation to inspect the saved page.</p>}
-        <button type="button" onClick={() => {
-          const next = { ...progress, computerOn: !progress.computerOn };
-          if (next.computerOn && next.mapTaken && !next.found.includes('computer')) next.found = [...next.found, 'computer'];
-          onProgress(next);
-        }}>{progress.computerOn ? 'Switch computer off' : 'Switch computer on'}</button>
-      </>;
-      break;
-    case 'mira':
-      content = <p>“The administrator clicked a link and this screen appeared. I saved the message and copied the string on the page. Check the noticeboard and the desk. We can work out what each clue tells us.”</p>;
-      break;
-    case 'phone':
-      content = <div className="case-reading"><h3>Guest invitation</h3><p>SUDO Open House</p><p>No incoming calls.</p></div>;
-      break;
-    case 'bag':
-      content = <EvidenceBag progress={progress} onProgress={onProgress} />;
-      break;
-    case 'hint':
-      content = <p>{hintFor(progress)}</p>;
-      break;
-    case 'kiosk':
-      content = <p>{progress.completed ? 'You found the location in Mira’s note. The next chapter starts here.' : 'Attendance kiosk. Investigate the open house notice first.'}</p>;
-      break;
-    case 'servers':
-      content = <><p>Fictional campus equipment. Rack access is read-only.</p><dl className="rack-status">
-        {['Notices mirror', 'Campus archive', 'Training VLAN', 'Standby'].map((text, i) => <div key={text}><dt>Rack 0{i + 1}</dt><dd>{text}</dd></div>)}
-      </dl></>;
-      break;
-    case 'cctv':
-      content = <CameraDirectory />;
-      break;
-    case 'quality':
-      content = <>
-        <p>Balanced keeps the procedural materials and HDR sky. Cinematic adds soft shadows, a local floor reflection, floating dust, and light shafts. It also adds a light camera trail unless reduced motion is enabled.</p>
-        <div className="case-row">
-          <button type="button" aria-pressed={!cinematic} onClick={() => onQuality(false)}>Balanced</button>
-          <button type="button" aria-pressed={cinematic} onClick={() => onQuality(true)}>Cinematic</button>
-        </div>
-      </>;
-      break;
-  }
-  return <dialog ref={dialog} className="case-panel" aria-labelledby="case-panel-title" onCancel={event => { event.preventDefault(); onClose(); }}>
-    <div className="case-title"><h2 id="case-panel-title">{headline[panel]}</h2><button type="button" onClick={onClose} autoFocus>Close</button></div>
-    {content}
+  return <dialog ref={ref} className="case-panel" aria-labelledby="campus-instruction-title"
+    onCancel={event => { event.preventDefault(); onClose(); }}>
+    <div className="case-title"><h2 id="campus-instruction-title">Campus controls</h2><button type="button" onClick={onClose} autoFocus>Close</button></div>
+    <p>Use WASD or the arrow keys to walk. Click or drag the scene to look. On a touch screen, hold the arrow buttons and drag to look.</p>
+    <p>Aim at an object and press E to use it. After you sit, type and click directly on the screen. Press Esc to stand up again.</p>
+    <p>Use P for the phone, H for a hint on the phone, B for the evidence list, and M for the campus map.</p>
+    {canRender && <div className="case-row" aria-label="Graphics quality">
+      <button type="button" aria-pressed={!cinematic} onClick={() => onQuality(false)}>Balanced</button>
+      <button type="button" aria-pressed={cinematic} onClick={() => onQuality(true)}>Cinematic</button>
+    </div>}
   </dialog>;
 }
