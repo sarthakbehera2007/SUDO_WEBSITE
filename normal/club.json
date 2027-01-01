@@ -1,0 +1,47 @@
+{
+  "society": {
+    "name": "SUDO",
+    "affiliation": "SUIIT",
+    "institute": "Sambalpur University Institute of Information Technology",
+    "heroLead": "SUDO,",
+    "heroMiddle": "SUIIT’s Cyber",
+    "heroEnd": "Security Society",
+    "description": "A student-led society for cybersecurity, hardware security, and AI security. We bring students together through workshops, competitions, talks, and projects.",
+    "about": "SUDO is the Cyber Security Society of SUIIT. Our mission is to create a campus community where students can collaborate on security projects, share their work, and explore new ideas responsibly."
+  },
+  "values": [
+    { "title": "Integrity", "description": "Permission, consent, and accountability guide our work." },
+    { "title": "Collaboration", "description": "We share ideas and make room for different perspectives." },
+    { "title": "Curiosity", "description": "We ask good questions and follow them through." }
+  ],
+  "activities": [
+    { "title": "Workshops", "description": "Hands-on sessions led by students and invited speakers.", "icon": "workshop" },
+    { "title": "CTFs", "description": "Capture-the-flag competitions and student team practice.", "icon": "flag" },
+    { "title": "Talks", "description": "Campus conversations with peers, alumni, and practitioners.", "icon": "talk" },
+    { "title": "Projects", "description": "Student-led prototypes, research, and technical write-ups.", "icon": "project" }
+  ],
+  "focusAreas": [
+    { "title": "Cyber Security", "description": "We run security workshops and CTFs and build defensive tools.", "object": "shield", "color": "green" },
+    { "title": "Hardware Security", "description": "We explore embedded devices and build hardware security projects.", "object": "router", "color": "blue" },
+    { "title": "AI Security", "description": "We investigate how AI systems fail and build prototypes to evaluate them.", "object": "chip", "color": "violet" }
+  ],
+  "events": {
+    "emptyMessage": "The next SUDO event will appear here once the date and registration details are confirmed.",
+    "next": null,
+    "past": []
+  },
+  "projects": [],
+  "achievements": [],
+  "team": [],
+  "gallery": [],
+  "join": {
+    "description": "Interested in working with SUDO? Tell us which part of the society you would like to get involved in.",
+    "demoNotice": "Demo form. A backend is required before SUDO can receive submissions. Your details stay on this page.",
+    "confirmation": "Demo complete. Your information wasn’t saved or sent."
+  },
+  "contact": { "email": null, "socials": [] },
+  "footer": {
+    "conduct": "Treat others with respect, protect personal information, and get permission before testing any system. These expectations apply to SUDO activities and spaces.",
+    "privacy": "The demo form does not send or save your details. Normal Mode remembers your theme preference in this browser."
+  }
+}

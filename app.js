@@ -6,6 +6,8 @@ let bootTimer;
 const rooms = ['home', 'normal', 'terminal', 'game'];
 let gameModule;
 let terminalModule;
+let normalModule;
+const normalRoot = document.querySelector('#normal-root');
 const terminalRoot = document.querySelector('#terminal-root');
 let routeVersion = 0;
 const campusRoot = document.querySelector('#campus-root');
@@ -37,21 +39,36 @@ async function openTerminal(version) {
   }
 }
 
+async function openNormal(version, section, focus) {
+  try {
+    normalModule ??= await import('./normal/Society.jsx');
+    if (version === routeVersion) normalModule.mountNormal(normalRoot, section, focus);
+  } catch (error) {
+    if (version !== routeVersion) return;
+    normalRoot.textContent = 'The society page could not load. Reload to try again.';
+    console.error(error);
+  }
+}
+
 function route(focus = true) {
   const destination = location.hash.slice(1);
-  const current = rooms.includes(destination) ? destination : 'home';
+  const normalSection = destination.startsWith('normal/') ? destination.slice(7) : '';
+  const current = normalSection ? 'normal' : rooms.includes(destination) ? destination : 'home';
   for (const room of rooms) document.getElementById(room).hidden = room !== current;
+  document.body.classList.toggle('normal-view', current === 'normal');
   document.body.classList.toggle('launcher-view', current === 'home');
   document.body.classList.toggle('game-view', current === 'game');
   document.body.classList.toggle('terminal-view', current === 'terminal');
   routeVersion += 1;
+  if (current === 'normal') openNormal(routeVersion, normalSection, focus);
+  else normalModule?.unmountNormal();
   if (current === 'game') openCampus(routeVersion);
   else gameModule?.unmountCampus();
   if (current === 'terminal') openTerminal(routeVersion);
   else terminalModule?.unmountTerminal();
   if (focus && current === 'terminal') terminalRoot.focus();
   else if (focus && current === 'game') document.querySelector('#game .back').focus();
-  else if (focus && (current !== 'home' || !ready.hidden)) document.querySelector('#' + current + ' [tabindex="-1"]').focus();
+  else if (focus && current === 'home' && !ready.hidden) document.querySelector('#' + current + ' [tabindex="-1"]').focus();
 }
 window.addEventListener('hashchange', () => route());
 route(false);

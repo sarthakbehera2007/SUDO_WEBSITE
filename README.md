@@ -13,6 +13,10 @@ npm run dev
 
 Open the URL printed by Vite and choose **Game**, or append `#game` to the URL. To serve the production build, run `npm run build` and `npm run preview`. The build output is `dist/`.
 
+## Normal Mode
+
+Choose **Normal** after boot or append `#normal` to the preview URL. The society copy is in `normal/club.json`. Add confirmed details under `events.next`, `events.past`, `projects`, `achievements`, `team`, `gallery` or `contact`. The society page hides empty listings. The demo join form clears the inputs without storing or sending them. The theme preference stays in the browser.
+
 ## Terminal Mode
 
 Choose Terminal after the boot sequence. The guest desktop has an Apps menu, desktop icons, a local Files app and an offline Browser. A double click launches desktop icons. On touchscreens, tap an icon once. The mobile dock keeps the current window full-screen. Press **Ctrl+Alt+T** to open Terminal and **Esc** to close menus. Right-click an empty area of the desktop for wallpaper and refresh controls.
