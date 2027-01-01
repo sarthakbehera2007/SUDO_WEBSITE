@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { adminCommand, adminFiles, adminPages, archivedMail, pageForAddress } from './adminData.js';
+import { LaptopCase } from './CasePanel.jsx';
 import './admin-desktop.css';
 
 const apps = [
@@ -76,7 +77,7 @@ function Browser({ page, go, found }) {
       <p>ARCHIVED RESPONSE · 16:33</p>
       <h2>YOUR ACCOUNT: 0</h2>
       <p>This is the page on the monitor when the administrator asked for help.</p>
-      <p className="desktop-evidence" role="status">{found ? 'Admin workstation clue saved to your Evidence Bag.' : 'Collect the guest map to add this page to the case.'}</p>
+      <p className="desktop-evidence" role="status">{found ? 'Clue logged in the laptop case file.' : 'Collect the guest map to add this page to the case.'}</p>
     </article> : <article className="desktop-portal">
       <p>CAMPUS NOTICES</p>
       <h2>{adminPages[page].title}</h2>
@@ -108,52 +109,49 @@ function Terminal({ draft }) {
   </section>;
 }
 
-export function AdminDesktop({ device, on, onPower, onExit, onEvidence, found, input, draft, setDraft }) {
-  const dialog = useRef(null);
-  const [app, setApp] = useState('inbox');
+export function AdminDesktop({ device, on, onPower, onExit, onEvidence, found, input, draft, setDraft, progress, onProgress }) {
+  const workspace = useRef(null);
+  useEffect(() => workspace.current?.focus(), []);
+  const laptop = device.id === 'admin-laptop';
+  const [app, setApp] = useState(laptop ? 'case' : 'inbox');
   const [page, setPage] = useState('directory');
-  useEffect(() => {
-    const el = dialog.current;
-    el.showModal();
-    return () => el.close();
-  }, []);
   const go = next => {
     setPage(next);
     if (next === 'account') onEvidence();
   };
   const inspectPage = () => { setApp('browser'); go('account'); };
-  return <dialog ref={dialog} aria-labelledby="admin-device-title" className="admin-desktop"
-    onCancel={event => { event.preventDefault(); onExit(); }}
+  return <section ref={workspace} tabIndex={-1} aria-labelledby="admin-device-title" className="admin-desktop" data-game-device
     onKeyDown={event => {
-      if (event.key === 'Escape') { event.preventDefault(); onExit(); return; }
+      if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); onExit(); return; }
       if (on && (event.key.length === 1 || event.key === 'Enter' || event.key === 'Backspace')) {
         input.current = { kind: 'key', at: performance.now() };
       }
     }}
     onPointerMove={event => {
       if (on && (input.current.kind !== 'key' || performance.now() - input.current.at > 155)) {
-        input.current = { kind: 'mouse', at: performance.now(), x: event.clientX / innerWidth - 0.5, y: event.clientY / innerHeight - 0.5 };
+        const rect = event.currentTarget.getBoundingClientRect();
+        input.current = { kind: 'mouse', at: performance.now(), x: (event.clientX - rect.left) / rect.width - 0.5, y: (event.clientY - rect.top) / rect.height - 0.5 };
       }
     }}>
     <header className="desktop-top">
       <div><strong id="admin-device-title">{device.id === 'computer' ? 'Admin workstation' : 'Admin laptop'}</strong><small>Offline campus workspace</small></div>
       <div className="desktop-actions">
-        <button aria-pressed={on} className="desktop-power" type="button" onClick={onPower}>{on ? 'Power off' : 'Power on'}</button>
-        <button type="button" onClick={onExit} autoFocus>Leave seat <kbd>Esc</kbd></button>
+        {on && <button className="desktop-power" type="button" onClick={onPower}>Power off</button>}
       </div>
     </header>
     {on ? <>
       <nav className="desktop-apps" aria-label="Workstation apps">
-        {apps.map(item => <button key={item.id} type="button" aria-pressed={app === item.id} onClick={() => setApp(item.id)}>
+        {(laptop ? [{ id: 'case', label: 'Case file', symbol: '▣' }, ...apps] : apps).map(item => <button key={item.id} type="button" aria-pressed={app === item.id} onClick={() => setApp(item.id)}>
           <span aria-hidden="true">{item.symbol}</span> {item.label}
         </button>)}
       </nav>
-      <main className="desktop-body">
+      <div className="desktop-body">
+        {app === 'case' && <LaptopCase progress={progress} onProgress={onProgress} />}
         {app === 'inbox' && <Inbox inspectPage={inspectPage} />}
         {app === 'files' && <Files draft={draft} setDraft={setDraft} />}
         {app === 'browser' && <Browser page={page} go={go} found={found} />}
         {app === 'console' && <Terminal draft={draft} />}
-      </main>
-    </> : <div className="desktop-off"><p>Monitor off</p><button type="button" onClick={onPower}>Switch on monitor</button></div>}
-  </dialog>;
+      </div>
+    </> : <div className="desktop-off"><p>Device asleep</p><button type="button" onClick={onPower}>Power on</button></div>}
+  </section>;
 }

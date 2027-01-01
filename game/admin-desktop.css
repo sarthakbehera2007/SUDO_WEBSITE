@@ -59,3 +59,51 @@
   .desktop-sidebar button { padding: .45rem .65rem; }
   .desktop-sidebar button span { display: none; }
 }
+
+.device-face { width: 640px; }
+.admin-desktop {
+  position: relative; inset: auto; width: 100%; height: 100%; overflow: hidden;
+  display: grid; grid-template-rows: auto auto minmax(0, 1fr); font: 18px/1.28 system-ui, sans-serif;
+}
+.admin-desktop .desktop-top { padding: 8px 12px; gap: 8px; }
+.desktop-top strong { font-size: 19px; }
+.desktop-top small { font-size: 13px; }
+.admin-desktop button { padding: 6px 9px; }
+.admin-desktop .desktop-apps { padding: 6px 10px; gap: 6px; }
+.admin-desktop .desktop-body { padding: 8px; overflow: auto; min-height: 0; }
+.admin-desktop .desktop-split { grid-template-columns: 38% 1fr; min-height: 0; }
+.admin-desktop .desktop-sidebar { padding: 8px; border-right: 1px solid #34464b; }
+.admin-desktop .desktop-sidebar button { margin: 3px 0; }
+.admin-desktop .desktop-sidebar button strong { font-size: 16px; }
+.admin-desktop .desktop-sidebar button span { display: none; }
+.admin-desktop .mail-reader, .admin-desktop .desktop-browser article { padding: 9px 12px; }
+.admin-desktop h2 { font-size: 25px; margin: 0 0 8px; }
+.admin-desktop p { margin: 7px 0; }
+.admin-desktop .mail-fields { margin: 0 0 7px; }
+.admin-desktop .mail-fields div { padding: 4px 0; }
+.admin-desktop .mail-fields dt { min-width: 5ch; }
+.admin-desktop .desktop-address, .admin-desktop .desktop-bookmarks { padding: 6px; gap: 5px; }
+.admin-desktop .desktop-address input { min-width: 0; }
+.admin-desktop .desktop-snapshot { min-height: 0; }
+.admin-desktop .desktop-cli pre { height: 145px; }
+.admin-desktop .desktop-off { grid-row: span 2; min-height: 0; height: 100%; background: #090f13; }
+.laptop-case { display: grid; grid-template-columns: 36% minmax(0, 1fr); gap: 10px; }
+.laptop-case h2 { font-size: 22px; }
+.laptop-evidence, .laptop-analysis { padding: 9px; background: #17252c; border: 1px solid #34464b; border-radius: 5px; }
+.laptop-evidence ul { list-style: none; margin: 5px 0 0; padding: 0; }
+.laptop-evidence li { padding: 5px 0; border-top: 1px solid #637d693d; }
+.laptop-evidence small, .laptop-evidence code, .laptop-analysis output { display: block; color: #c0eab6; overflow-wrap: anywhere; font-size: 14px; }
+.laptop-analysis form + form { margin-top: 8px; padding-top: 7px; border-top: 1px solid #637d693d; }
+.laptop-analysis label { display: block; margin-bottom: 4px; }
+.laptop-form-row { display: flex; gap: 5px; margin-bottom: 4px; }
+.laptop-form-row input { width: 0; min-width: 0; flex: 1; }
+.laptop-form-row button { flex-shrink: 0; }
+.laptop-analysis output { margin-top: 3px; }
+.laptop-analysis .case-reward { margin: 0; }
+.fallback-device { width: min(44rem, calc(100% - 2rem)); min-height: 24rem; margin: 1rem auto 6rem; }
+.fallback-device .admin-desktop { min-height: 24rem; grid-template-rows: auto auto auto; }
+@media (max-width: 520px) {
+  .fallback-device .laptop-case, .fallback-device .desktop-split { grid-template-columns: 1fr; }
+  .fallback-device .laptop-form-row { flex-wrap: wrap; }
+  .fallback-device .laptop-form-row input { width: 100%; flex: 1 1 100%; }
+}

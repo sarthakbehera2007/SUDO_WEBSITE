@@ -10,7 +10,7 @@ function Shape({ p, s, color, metalness = 0, emissive = false }) {
   </mesh>;
 }
 
-function Chair({ x, z }) {
+export function Chair({ x, z }) {
   return <group position={[x, 0, z]}>
     <Shape p={[0, 0.471, 0]} s={[0.47, 0.08, 0.45]} color="#425760" />
     <Shape p={[0, 0.735, 0.201]} s={[0.445, 0.405, 0.065]} color="#415862" />
@@ -105,15 +105,20 @@ function Peripherals({ x, z, height, input, active, laptop = false }) {
   </group>;
 }
 
-function DeskPerson({ info, reducedMotion }) {
+export function DeskPerson({ info, reducedMotion }) {
   const arms = useRef([]), hands = useRef([]);
   const shoulders = useMemo(() => [new THREE.Vector3(-0.17, 1.02, 0.72), new THREE.Vector3(0.17, 1.02, 0.72)], []);
   const hand = useMemo(() => [new THREE.Vector3(), new THREE.Vector3()], []);
   const axis = useMemo(() => new THREE.Vector3(), []);
   useFrame(({ clock }) => {
     const t = reducedMotion ? 0 : clock.elapsedTime + (info.action === 'type' ? 0.7 : 2.45);
-    hand[0].set(-0.113 + Math.sin(t * 4.2) * 0.025, 0.862 + Math.cos(t * 4) * 0.011, 0.153 + Math.sin(t * 6) * 0.031);
-    hand[1].set(info.action === 'mouse' ? 0.333 : 0.12 + Math.sin(t * 3.2) * 0.03, 0.87, 0.158 + Math.sin(t * 5) * 0.036);
+    const working = 0.45 + 0.55 * Math.pow(Math.sin(t * 0.52), 2);
+    hand[0].set(-0.113 + Math.sin(t * 4.2) * 0.025 * working, 0.862 + Math.cos(t * 4) * 0.011, 0.153 + Math.sin(t * 6) * 0.031);
+    hand[1].set(info.action === 'mouse' ? 0.333 : 0.12 + Math.sin(t * 3.2) * 0.03 * working, 0.87, 0.158 + Math.sin(t * 5) * 0.036);
+    if (info.action === 'write') {
+      hand[0].set(-0.10, 0.849, 0.19);
+      hand[1].set(0.09 + Math.sin(t * 4) * 0.055, 0.862, 0.15 + Math.sin(t * 0.92) * 0.063);
+    }
     for (const i of [0, 1]) {
       const arm = arms.current[i], fingers = hands.current[i];
       if (!arm || !fingers) continue;
@@ -138,6 +143,8 @@ function DeskPerson({ info, reducedMotion }) {
       <mesh ref={node => { arms.current[i] = node; }}><cylinderGeometry args={[0.041, 0.061, 1, 12]} /><meshStandardMaterial color={info.color} /></mesh>
       <mesh ref={node => { hands.current[i] = node; }} scale={[0.049, 0.032, 0.069]}>
         <sphereGeometry args={[1, 12, 10]} /><meshStandardMaterial color={info.skin} />
+        {info.action === 'write' && i === 1 &&
+          <Shape p={[0.22, 0.105, -0.8]} s={[0.14, 0.18, 1.55]} color="#40556a" />}
       </mesh>
       <Shape p={[side * 0.103, 0.488, 0.509]} s={[0.137, 0.13, 0.49]} color="#36454c" />
       <Shape p={[side * 0.103, 0.235, 0.31]} s={[0.12, 0.452, 0.127]} color="#36454c" />

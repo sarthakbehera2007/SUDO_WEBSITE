@@ -1,15 +1,15 @@
 import React, { Component, memo, useCallback, useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { PerspectiveCamera } from '@react-three/drei';
+import { Html, PerspectiveCamera } from '@react-three/drei';
 import { Building } from './Building.jsx';
 import { AdminDesktop } from './AdminDesktop.jsx';
 import { laptopStation, mainStation } from './adminData.js';
-import { Props } from './Props.jsx';
+import { HeldItem, InteractionMarker, Props } from './Props.jsx';
 import { Atmosphere } from './Materials.jsx';
-import { CasePanel } from './CasePanel.jsx';
-import { clues, focusObject, objective, recordClue, restoreProgress, storageKey } from './chapter1.js';
-import { adminPosition, caseStops, hotspots, kioskPosition, lab02, mapPosition } from './propLayout.js';
+import { CampusPhone, Instructions } from './CasePanel.jsx';
+import { clues, focusObject, hintFor, objective, recordClue, restoreProgress, storageKey } from './chapter1.js';
+import { adminPosition, caseStops, hotspots, kioskPosition, lab02, mapPosition, portableItems } from './propLayout.js';
 import { attemptMove, bounds, contains, eyeHeight, layout, startingPosition } from './navigation.js';
 import './campus.css';
 
@@ -25,7 +25,7 @@ function useInputs(state, onMap, onJump, onAction) {
   useEffect(() => {
     const player = state.current;
     const keydown = event => {
-      if (event.ctrlKey || event.metaKey || event.altKey || event.target?.closest?.('dialog') ||
+      if (event.ctrlKey || event.metaKey || event.altKey || event.target?.closest?.('dialog, [data-game-device]') ||
           ['INPUT', 'TEXTAREA', 'SELECT'].includes(event.target?.tagName)) return;
       if (event.code === 'KeyM' && !event.repeat) {
         onMap();
@@ -125,11 +125,16 @@ function WalkCamera({ state, updateHud, seat, reducedMotion }) {
     const { x, y, z } = player.position;
     if (seat) {
       const t = reducedMotion ? 1 : 1 - Math.exp(-10.5 * Math.min(delta, 0.09));
-      const goalY = seat.id === mainStation.id ? 1.26 : 1.11;
+      const laptop = seat.id === laptopStation.id;
+      const goalY = seat.screen[1] + (laptop ? 0.095 : 0.055);
+      const halfHeight = Math.tan(camera.fov * Math.PI / 360);
+      const screenWidth = laptop ? 0.346 : 0.57;
+      const distance = Math.max(laptop ? 0.34 : 0.50, screenWidth / (2 * halfHeight * camera.aspect * 0.92));
+      const goalZ = seat.screen[2] + distance;
       camera.position.set(camera.position.x + (seat.x - camera.position.x) * t,
-        camera.position.y + (goalY - camera.position.y) * t, camera.position.z + (seat.seatZ - camera.position.z) * t);
+        camera.position.y + (goalY - camera.position.y) * t, camera.position.z + (goalZ - camera.position.z) * t);
       const yaw = Math.atan2(Math.sin(camera.rotation.y), Math.cos(camera.rotation.y));
-      const targetPitch = Math.atan2(seat.screen[1] - goalY, seat.seatZ - seat.screen[2]);
+      const targetPitch = Math.atan2(seat.screen[1] - goalY, distance);
       camera.rotation.set(camera.rotation.x + (targetPitch - camera.rotation.x) * t, yaw * (1 - t), 0, 'YXZ');
     } else {
       camera.position.set(x, y + eyeHeight, z);
@@ -208,6 +213,15 @@ function webglAvailable() {
     return false;
   }
 }
+function DeviceScreen({ seat, hidden, children }) {
+  const laptop = seat.id === laptopStation.id;
+  const [x, y, z] = seat.screen;
+  return <Html transform position={[x, y, z + 0.012]} distanceFactor={400 * (laptop ? 0.346 : 0.57) / 640}
+    zIndexRange={[2, 1]} pointerEvents="auto">
+    <div className="device-face" hidden={hidden} style={{ height: laptop ? 366 : 372 }}>{children}</div>
+  </Html>;
+}
+
 function MapWalkthrough({ stop, position, progress, onVisit, onInspect }) {
   return <section className="case-map-walk" aria-label="Map walkthrough">
     <h2>Map walkthrough</h2>
@@ -218,8 +232,10 @@ function MapWalkthrough({ stop, position, progress, onVisit, onInspect }) {
     </div>
     <CampusMap selected={stop?.floor ?? 0} position={position} progress={progress} />
     {stop && <div className="case-row" aria-label={'Inspect ' + stop.name}>
-      {hotspots.filter(item => stop.objects.includes(item.id) && (progress.mapTaken || !Object.hasOwn(clues, item.id)))
-        .map(item => <button type="button" key={item.id} onClick={() => onInspect(item.id)}>{item.label}</button>)}
+      {hotspots.filter(item => stop.objects.includes(item.id) &&
+        (!Object.hasOwn(clues, item.id) || progress.mapTaken) &&
+        (item.id !== 'note' || !progress.found.includes('note')))
+        .map(item => <button type="button" key={item.id} onClick={() => onInspect(item.id)}>{item.id === 'reception' && progress.mapTaken ? 'Read campus map' : item.label}</button>)}
     </div>}
   </section>;
 }
@@ -232,7 +248,14 @@ function Campus() {
   const [position, setPosition] = useState(() => startingPosition(0, true));
   const [mapOpen, setMapOpen] = useState(false);
   const [selected, setSelected] = useState(0);
-  const [panel, setPanel] = useState(null);
+  const [instructionsOpen, setInstructionsOpen] = useState(false);
+  const [phoneTab, setPhoneTab] = useState(null);
+  const [messages, setMessages] = useState([]);
+  const [carried, setCarried] = useState(null);
+  const [focusedChannel, setFocusedChannel] = useState(0);
+  const [rack, setRack] = useState(0);
+  const [kioskAwake, setKioskAwake] = useState(false);
+  const [deskLamp, setDeskLamp] = useState(true);
   const [seat, setSeat] = useState(null);
   const [showDesktop, setShowDesktop] = useState(false);
   const [laptopOn, setLaptopOn] = useState(true);
@@ -267,48 +290,78 @@ function Campus() {
     player.touch.clear();
     if (paused && document.pointerLockElement) document.exitPointerLock();
   }, []);
-  const openMap = useCallback(() => {
-    setPanel(null);
-    setSelected(floorOf(state.current.position.y));
-    setMapOpen(true);
-    pause(true);
-  }, [pause]);
   const toggleMap = useCallback(() => {
-    if (panel || seat) return;
-    if (mapOpen) {
-      setMapOpen(false);
-      pause(false);
-    } else openMap();
-  }, [mapOpen, openMap, panel, pause, seat]);
-  const openPanel = useCallback(id => {
-    if (!id || mapOpen || panel || seat) return;
+    if (instructionsOpen || seat) return;
+    setPhoneTab(null);
+    setSelected(floorOf(state.current.position.y));
+    setMapOpen(!mapOpen);
+    pause(!mapOpen);
+  }, [mapOpen, instructionsOpen, pause, seat]);
+  const sendMessage = useCallback(({ id, from, body }) => {
+    setMessages(current => [{ id, from, body }, ...current.filter(item => item.id !== id)]);
+  }, []);
+  const takeOrUse = useCallback(id => {
+    if (!id || mapOpen || instructionsOpen || seat || phoneTab) return;
     if (id === mainStation.id || id === laptopStation.id) {
       pause(true);
+      setCarried(null);
       setSeat(id === mainStation.id ? mainStation : laptopStation);
       if (!canRender || reducedMotion) setShowDesktop(true);
-      else seatTimer.current = setTimeout(() => setShowDesktop(true), 420);
+      else seatTimer.current = setTimeout(() => setShowDesktop(true), 480);
       return;
     }
-    changeProgress(recordClue(progress, id));
-    pause(true);
-    setPanel(id);
-  }, [canRender, changeProgress, mapOpen, panel, pause, progress, reducedMotion, seat]);
-  const closePanel = useCallback(() => {
-    setPanel(null);
-    pause(false);
-  }, [pause]);
+    if (id === 'reception') {
+      if (progress.mapTaken) { toggleMap(); return; }
+      changeProgress({ ...progress, mapTaken: true });
+      setCarried(id);
+      return;
+    }
+    if (id === 'note' || id === 'noticeboard') {
+      changeProgress(recordClue(progress, id));
+      if (id === 'note' && progress.mapTaken) setCarried(id);
+      return;
+    }
+    if (id === 'mira') {
+      sendMessage({ id, from: 'Mira', body: 'I saved the administrator’s email and left a note by the monitor. Check the red notice inside the office, then use the laptop to put the clues together.' });
+    } else if (id === 'kiosk') {
+      setKioskAwake(active => !active);
+    } else if (id === 'cctv') {
+      setFocusedChannel(channel => (channel + 1) % 3);
+    } else if (id === 'servers') {
+      setRack(index => (index + 1) % 4);
+    } else if (id === 'desk-lamp') {
+      setDeskLamp(on => !on);
+    } else if (portableItems[id]) {
+      setCarried(item => item === id ? null : id);
+    }
+  }, [canRender, changeProgress, instructionsOpen, mapOpen, pause, phoneTab, progress, reducedMotion, seat, sendMessage, toggleMap]);
   const leaveDesk = useCallback(() => {
     clearTimeout(seatTimer.current);
     setShowDesktop(false);
     setSeat(null);
+    setPhoneTab(null);
     pause(false);
   }, [pause]);
+  const setPhone = useCallback(tab => {
+    if (instructionsOpen || mapOpen) return;
+    setPhoneTab(tab);
+    pause(Boolean(tab || seat));
+  }, [instructionsOpen, mapOpen, pause, seat]);
+  const openHint = useCallback(() => {
+    sendMessage({ id: 'hint', from: 'Mira · Hint', body: hintFor(progress) });
+    setPhone('messages');
+  }, [progress, sendMessage, setPhone]);
   useEffect(() => {
-    if (!seat || showDesktop) return;
-    const escape = event => { if (event.key === 'Escape') leaveDesk(); };
+    const escape = event => {
+      if (event.key !== 'Escape' || instructionsOpen) return;
+      if (phoneTab) setPhone(null);
+      else if (seat) leaveDesk();
+      else if (mapOpen) toggleMap();
+      else setCarried(null);
+    };
     window.addEventListener('keydown', escape);
     return () => window.removeEventListener('keydown', escape);
-  }, [seat, showDesktop, leaveDesk]);
+  }, [instructionsOpen, leaveDesk, mapOpen, phoneTab, seat, setPhone, toggleMap]);
   const powered = seat?.id === laptopStation.id ? laptopOn : progress.computerOn;
   const togglePower = () => {
     if (seat?.id === laptopStation.id) setLaptopOn(value => !value);
@@ -320,7 +373,7 @@ function Campus() {
     setTarget(focusObject(next, yaw, pitch, progress));
   }, [progress]);
   const jump = useCallback(floor => {
-    if (seat) return;
+    if (seat || instructionsOpen || phoneTab) return;
     const player = state.current;
     player.position = startingPosition(floor);
     player.yaw = 0;
@@ -330,18 +383,26 @@ function Campus() {
     setPosition(player.position);
     setTarget(null);
     setSelected(floor);
-  }, [seat]);
+  }, [instructionsOpen, phoneTab, seat]);
   const action = useCallback(key => {
-    const shorthand = { KeyP: 'phone', KeyB: 'bag', KeyH: 'hint' };
     if (key === 'KeyE') {
+      if (carried) { setCarried(null); return; }
       const player = state.current;
-      openPanel(focusObject(player.position, player.yaw, player.pitch, progress)?.id);
-    } else openPanel(shorthand[key]);
-  }, [openPanel, progress]);
+      takeOrUse(focusObject(player.position, player.yaw, player.pitch, progress)?.id);
+    } else if (key === 'KeyH') openHint();
+    else {
+      const tab = key === 'KeyB' ? 'inventory' : 'messages';
+      setPhone(phoneTab === tab ? null : tab);
+    }
+  }, [carried, openHint, phoneTab, progress, setPhone, takeOrUse]);
   useInputs(state, toggleMap, jump, action);
   const floor = floorOf(position.y);
   const room = layout.floors[floor].rooms.find(({ rect }) => contains(rect, position.x, position.z));
   const isOutside = !contains(bounds, position.x, position.z);
+
+  const desktop = seat && showDesktop && <AdminDesktop device={seat} on={powered} onPower={togglePower}
+    onExit={leaveDesk} onEvidence={inspectSavedPage} found={progress.found.includes('computer')}
+    input={deviceInput} draft={draft} setDraft={setDraft} progress={progress} onProgress={changeProgress} />;
 
   return <div className={'campus' + (cinematic ? ' campus-cinematic' : '') + (canRender ? '' : ' campus-map-only')}>
     {canRender ? <div className="campus-canvas">
@@ -356,34 +417,43 @@ function Campus() {
             shadow-mapSize={[1536, 1536]} shadow-camera-left={-54} shadow-camera-right={54}
             shadow-camera-top={52} shadow-camera-bottom={-52} shadow-camera-far={129}
             shadow-normalBias={0.08} shadow-bias={-0.0002} shadow-radius={3} />
-          <World />
-          <Props computerOn={progress.computerOn} laptopOn={laptopOn} seat={seat} input={deviceInput} mapTaken={progress.mapTaken} cinematic={cinematic} reducedMotion={reducedMotion} />
+          <World floor={floor} />
+          <Props computerOn={progress.computerOn} laptopOn={laptopOn} seat={seat} input={deviceInput} progress={progress} carried={carried} deskLamp={deskLamp} kioskAwake={kioskAwake} rack={rack} channel={focusedChannel} floor={floor} cinematic={cinematic} reducedMotion={reducedMotion} />
+          {!seat && !mapOpen && !phoneTab && !instructionsOpen && !carried && <InteractionMarker target={target} />}
+          {!seat && !mapOpen && !phoneTab && <HeldItem item={carried} />}
+          {desktop && <DeviceScreen seat={seat} hidden={Boolean(phoneTab)}>{desktop}</DeviceScreen>}
           <WalkCamera state={state} updateHud={updateHud} seat={seat} reducedMotion={reducedMotion} />
         </Canvas>
       </RenderBoundary>
-    </div> : <MapWalkthrough stop={stop} position={position} progress={progress} onVisit={visitStop} onInspect={openPanel} />}
-    <div className="campus-location">
+    </div> : <MapWalkthrough stop={stop} position={position} progress={progress} onVisit={visitStop} onInspect={takeOrUse} />}
+    <div className="campus-location" data-seated={Boolean(seat)}>
       <p>CHAPTER 1 / ACCOUNT ZERO</p>
       <h1>{room?.name ?? (isOutside ? 'Academic Block' : layout.floors[floor].name)}</h1>
       <small>{isOutside ? 'SUIIT / Entrance Plaza' : layout.floors[floor].name}</small>
       <div className="case-task"><strong>{progress.found.length}/3 Clues found</strong><span>{objective(progress)}</span></div>
     </div>
-    <button className="campus-map-button" type="button" onClick={toggleMap} aria-expanded={mapOpen}>Map <kbd>M</kbd></button>
-    {!mapOpen && !panel && !seat && <>
+    {!seat && <button className="campus-map-button" type="button" onClick={toggleMap} aria-expanded={mapOpen}>Map <kbd>M</kbd></button>}
+    {!mapOpen && !instructionsOpen && !phoneTab && !seat && <>
       {canRender && <><div className="campus-crosshair" aria-hidden="true" /><TouchPad state={state} /></>}
-      {target && <button className="case-interact" type="button" onClick={() => action('KeyE')}><kbd>E</kbd> {target.label}</button>}
+      {canRender && (target || carried) && <button className="case-interact" type="button" onClick={() => action('KeyE')}>
+        <kbd>E</kbd> {carried ? (portableItems[carried] ? 'Return ' + portableItems[carried].name : 'Put in Evidence Bag') : target.id === 'reception' && progress.mapTaken ? 'Read campus map' : target.label}
+      </button>}
       <div className="case-dock" aria-label="Case tools">
-        <button type="button" onClick={() => openPanel('bag')}>Evidence Bag <kbd>B</kbd></button>
-        <button type="button" onClick={() => openPanel('phone')}>Phone <kbd>P</kbd></button>
-        <button type="button" onClick={() => openPanel('hint')}>Hint</button>
-        {canRender && <button type="button" onClick={() => openPanel('quality')}>Graphics</button>}
+        <button type="button" onClick={() => setPhone('inventory')}>Evidence <kbd>B</kbd></button>
+        <button type="button" onClick={() => setPhone('messages')}>Phone{messages.length > 0 && <span className="phone-indicator" aria-label="Messages available" />} <kbd>P</kbd></button>
+        <button type="button" onClick={openHint}>Hint</button>
+        <button type="button" onClick={() => { setInstructionsOpen(true); pause(true); }}>Controls</button>
       </div>
     </>}
-    {canRender && <div className="campus-controls">
+    {canRender && !seat && !mapOpen && !phoneTab && <div className="campus-controls">
       <span className="desktop-controls">WASD / arrows to walk · Click to look · Esc to release mouse</span>
       <span className="mobile-controls">Hold to walk · Drag the scene to look</span>
       <div aria-label="Jump to floor">{layout.floors.map((f, i) =>
         <button key={f.name} type="button" title={f.name} aria-label={'Jump to ' + f.name} aria-pressed={floor === i} onClick={() => jump(i)}>{i + 1}</button>)}</div>
+    </div>}
+    {seat && !phoneTab && <div className="seat-instructions">
+      <button type="button" onClick={openHint}>Hint on phone</button>
+      <button type="button" onClick={leaveDesk}>Stand up <kbd>Esc</kbd></button>
     </div>}
     {mapOpen && <section className="campus-map" aria-label="Campus floor map">
       <div className="map-heading"><h2>Campus map</h2><button type="button" onClick={toggleMap}>Close</button></div>
@@ -391,11 +461,11 @@ function Campus() {
         <button type="button" key={f.name} aria-pressed={selected === i} onClick={() => setSelected(i)}>{f.name}</button>)}</div>
       <CampusMap selected={selected} position={position} progress={progress} />
     </section>}
-    {seat && showDesktop && <AdminDesktop device={seat} on={powered} onPower={togglePower}
-      onExit={leaveDesk} onEvidence={inspectSavedPage} found={progress.found.includes('computer')}
-      input={deviceInput} draft={draft} setDraft={setDraft} />}
-    {panel && <CasePanel panel={panel} progress={progress} onProgress={changeProgress}
-      onClose={closePanel} onMap={openMap} cinematic={cinematic} onQuality={setCinematic} />}
+    {!canRender && desktop && <div className="fallback-device" hidden={Boolean(phoneTab)}>{desktop}</div>}
+    {phoneTab && <CampusPhone tab={phoneTab} setTab={setPhoneTab} messages={messages} progress={progress}
+      onClose={() => setPhone(null)} onHint={openHint} />}
+    {instructionsOpen && <Instructions canRender={canRender} cinematic={cinematic} onQuality={setCinematic}
+      onClose={() => { setInstructionsOpen(false); pause(false); }} />}
   </div>;
 }
 

@@ -13,8 +13,8 @@ export const laptopStation = {
   seatZ: adminDesk.z + 0.91, screen: [midpoint + 1.15, 0.946, adminDesk.z - 0.22]
 };
 export const staffStations = [
-  { x: left + 1.17, z: north + 3.46, name: 'Booking desk', color: '#385950', skin: '#b77e60', action: 'type' },
-  { x: right - 1.19, z: north + 3.52, name: 'Student services', color: '#665b80', skin: '#ab7457', action: 'mouse' }
+  { x: left + 1.17, z: north + 3.46, name: 'Administrative services', color: '#385950', skin: '#b77e60', action: 'type' },
+  { x: right - 1.19, z: north + 3.52, name: 'Records desk', color: '#665b80', skin: '#ab7457', action: 'mouse' }
 ];
 
 export const archivedMail = [
