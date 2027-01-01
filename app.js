@@ -6,13 +6,32 @@ const ready = document.querySelector('#boot-ready');
 const skipBoot = document.querySelector('#skip');
 let bootTimer;
 const rooms = ['home', 'normal', 'terminal', 'game'];
+let gameModule;
+let routeVersion = 0;
+const campusRoot = document.querySelector('#campus-root');
+
+async function openCampus(version) {
+  try {
+    gameModule ??= await import('./game/Campus.jsx');
+    if (version === routeVersion) gameModule.mountCampus(campusRoot);
+  } catch (error) {
+    if (version !== routeVersion) return;
+    campusRoot.textContent = 'The 3D campus could not load. Reload to try again.';
+    console.error(error);
+  }
+}
 
 function route(focus = true) {
   const destination = location.hash.slice(1);
   const current = rooms.includes(destination) ? destination : 'home';
   for (const room of rooms) document.getElementById(room).hidden = room !== current;
   document.body.classList.toggle('launcher-view', current === 'home');
-  if (focus && (current !== 'home' || !ready.hidden)) document.querySelector('#' + current + ' [tabindex="-1"]').focus();
+  document.body.classList.toggle('game-view', current === 'game');
+  routeVersion += 1;
+  if (current === 'game') openCampus(routeVersion);
+  else gameModule?.unmountCampus();
+  if (focus && current === 'game') document.querySelector('#game .back').focus();
+  else if (focus && (current !== 'home' || !ready.hidden)) document.querySelector('#' + current + ' [tabindex="-1"]').focus();
 }
 window.addEventListener('hashchange', () => route());
 route(false);
@@ -106,10 +125,3 @@ document.querySelector('#command-form').addEventListener('submit', event => {
 for (const button of document.querySelectorAll('[data-command]')) {
   button.addEventListener('click', () => runCommand(button.dataset.command));
 }
-const collect = document.querySelector('#collect');
-collect.addEventListener('click', () => {
-  const map = document.getElementById('campus-map');
-  map.hidden = !map.hidden;
-  collect.setAttribute('aria-expanded', String(!map.hidden));
-  collect.textContent = map.hidden ? 'Show campus map' : 'Hide campus map';
-});

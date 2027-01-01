@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#090c0e">
 <meta name="description" content="Enter the SUDO Cyber Security Society at SUIIT through the club portal, a simulated terminal, or a campus investigation.">
 <title>SUDO / Campus Files</title>
-<link rel="stylesheet" href="style.css">
-<script src="app.js" defer></script>
+<link rel="stylesheet" href="./style.css">
+<script type="module" src="./app.js"></script>
 </head>
 <body class="launcher-view">
 <div class="shell">
@@ -62,25 +62,9 @@ Type help to see the available commands.</div>
   <div class="commands" aria-label="Suggested commands"><button data-command="help">help</button><button data-command="about">about</button><button data-command="map">map</button><button data-command="play">play</button></div>
   <p class="muted">Simulated commands only. Use fictional data.</p>
 </section>
-<section id="game" class="screen" aria-labelledby="game-title" hidden>
+<section id="game" aria-label="SUDO Campus Files" hidden>
   <a class="back" href="#">‹ Mode selection</a>
-  <p class="eyebrow"><span class="line"></span> CAMPUS FILES / PROLOGUE</p>
-  <h2 id="game-title" tabindex="-1">The Account That Never Existed</h2>
-  <div class="game-scene">
-    <h3>Security Desk</h3>
-    <p>You arrive for the SUDO open house. The guard hands you a folded map. Someone has circled Lab 02 in blue ink.</p>
-    <blockquote>“Before you head up, look at the noticeboard. It says the open house is cancelled.”</blockquote>
-    <button id="collect" type="button" aria-controls="campus-map" aria-expanded="false">Collect campus map</button>
-    <div id="campus-map" hidden>
-      <h3>Campus map</h3>
-      <dl>
-        <div><dt>Ground floor</dt><dd>Security Desk · Admin Office · Attendance Kiosk</dd></div>
-        <div><dt>First floor</dt><dd>Library · Exam Cell</dd></div>
-        <div><dt>Second floor</dt><dd><strong>Lab 02</strong> · CCTV Room</dd></div>
-      </dl>
-      <p class="muted">Map collected. The next chapter begins in the Admin Office.</p>
-    </div>
-  </div>
+  <div id="campus-root"><p>Loading the campus…</p></div>
 </section>
 </main>
 <footer><span>SAMBALPUR UNIVERSITY INSTITUTE OF INFORMATION TECHNOLOGY</span><button id="restart" type="button">Replay boot</button></footer>

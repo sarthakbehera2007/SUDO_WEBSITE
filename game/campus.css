@@ -1,0 +1,42 @@
+.game-view header, .game-view footer { display: none; }
+.game-view main { width: 100%; max-width: none; padding: 0; margin: 0; height: 100dvh; }
+#game, #campus-root, .campus { position: relative; width: 100%; height: 100%; }
+#game > .back { position: absolute; z-index: 4; top: 1rem; left: 1rem; margin: 0; padding: .45rem .65rem; border: 1px solid #a6bba955; border-radius: .35rem; background: #0a161ddd; }
+.campus { background: #101e27; overflow: hidden; isolation: isolate; }
+.campus-canvas { position: absolute; inset: 0; }
+.campus-canvas canvas { touch-action: none; }
+.campus-location { position: absolute; pointer-events: none; left: 1rem; top: 4rem; padding: .85rem 1rem; border: 1px solid #a6bba955; border-radius: .35rem; background: #0a161de8; }
+.campus-location p { color: #baff9a; font: 700 .68rem var(--mono); letter-spacing: .12em; margin: 0; }
+.campus-location h1 { color: #f5eddb; font-size: clamp(1.25rem, 3vw, 1.85rem); letter-spacing: -.04em; line-height: 1.12; margin: .35rem 0; }
+.campus-location small { color: #c1cbc0; }
+.campus-map-button { position: absolute; z-index: 2; right: 1rem; top: 1rem; }
+.campus-map-button kbd { margin-left: .25rem; color: #c3cfc4; }
+.campus-crosshair { position: absolute; left: 50%; top: 50%; width: .5rem; height: .5rem; transform: translate(-50%, -50%); border: 1px solid #17281e; background: #effff2; border-radius: 50%; pointer-events: none; }
+.campus-controls { position: absolute; display: flex; align-items: center; justify-content: space-between; gap: .8rem; bottom: 1rem; left: 1rem; right: 1rem; padding: .6rem .75rem; background: #0a161dee; border: 1px solid #a6bba955; border-radius: .35rem; color: #d9e0d5; font: .81rem var(--mono); }
+.campus-controls div { display: flex; gap: .35rem; flex-shrink: 0; }
+.campus button[aria-pressed=true] { background: #b9ef98; color: #102019; }
+.campus-map { position: absolute; z-index: 3; top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(55rem, calc(100% - 2rem)); max-height: 78dvh; overflow: auto; background: #101d25; border: 1px solid #809485; border-radius: .5rem; padding: 1rem; box-shadow: 0 1rem 4rem #0008; }
+.map-heading, .map-tabs { display: flex; justify-content: space-between; align-items: center; gap: .4rem; }
+.map-tabs { justify-content: flex-start; margin: .75rem 0; flex-wrap: wrap; }
+.campus-map svg { width: 100%; display: block; background: #0d161d; border-radius: .35rem; }
+.campus-map svg text { font: 1px system-ui; fill: #fff3de; }
+.map-outline { fill: #263742; stroke: #7c8d90; stroke-width: .13; }
+.map-room { fill: #4b5253; stroke: #a5a797; stroke-width: .08; }
+.map-room.lab { fill: #245e6a; }.map-room.library { fill: #675a37; }.map-room.office { fill: #6d514a; }
+.map-garden { fill: #39562e; stroke: #809759; stroke-width: .13; }
+.map-stair { fill: #4d536f; }.map-player { fill: #beff73; stroke: #0c1018; stroke-width: .15; }
+.touch-pad, .mobile-controls { display: none; }
+.campus-fallback { margin: 12rem 1rem 2rem; text-align: center; color: #ebdfc5; }
+@media (pointer: coarse) {
+  .desktop-controls { display: none; }
+  .mobile-controls { display: inline; }
+  .touch-pad { position: absolute; left: 1rem; bottom: 5.25rem; display: grid; grid-template-columns: repeat(3, 2.75rem); gap: .25rem; touch-action: none; }
+  .touch-pad button { min-height: 2.75rem; background: #10221ce6; }
+  .touch-forward { grid-column: 2 / 3; }
+  .touch-left { grid-column: 1 / 2; }
+}
+@media (max-width: 580px) {
+  .campus-controls { padding: .45rem .5rem; font-size: .72rem; }
+  .campus-controls button, .map-tabs button { padding: .46rem .55rem; }
+  .campus-map { padding: .65rem; }
+}
