@@ -3,6 +3,8 @@ import { createRoot } from 'react-dom/client';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { PerspectiveCamera } from '@react-three/drei';
 import { Building } from './Building.jsx';
+import { AdminDesktop } from './AdminDesktop.jsx';
+import { laptopStation, mainStation } from './adminData.js';
 import { Props } from './Props.jsx';
 import { Atmosphere } from './Materials.jsx';
 import { CasePanel } from './CasePanel.jsx';
@@ -57,7 +59,7 @@ function useInputs(state, onMap, onJump, onAction) {
   }, [state, onMap, onJump, onAction]);
 }
 
-function WalkCamera({ state, updateHud }) {
+function WalkCamera({ state, updateHud, seat, reducedMotion }) {
   const canvas = useThree(three => three.gl.domElement);
   const camera = useThree(three => three.camera);
   const lastUpdate = useRef(-1);
@@ -110,7 +112,7 @@ function WalkCamera({ state, updateHud }) {
 
   useFrame(({ clock }, delta) => {
     const player = state.current;
-    if (!player.paused) {
+    if (!player.paused && !seat) {
       const pressed = new Set([...Array.from(player.keys, key => directions[key]), ...player.touch]);
       const forward = Number(pressed.has('forward')) - Number(pressed.has('back'));
       const side = Number(pressed.has('right')) - Number(pressed.has('left'));
@@ -121,8 +123,18 @@ function WalkCamera({ state, updateHud }) {
       }
     }
     const { x, y, z } = player.position;
-    camera.position.set(x, y + eyeHeight, z);
-    camera.rotation.set(player.pitch, player.yaw, 0, 'YXZ');
+    if (seat) {
+      const t = reducedMotion ? 1 : 1 - Math.exp(-10.5 * Math.min(delta, 0.09));
+      const goalY = seat.id === mainStation.id ? 1.26 : 1.11;
+      camera.position.set(camera.position.x + (seat.x - camera.position.x) * t,
+        camera.position.y + (goalY - camera.position.y) * t, camera.position.z + (seat.seatZ - camera.position.z) * t);
+      const yaw = Math.atan2(Math.sin(camera.rotation.y), Math.cos(camera.rotation.y));
+      const targetPitch = Math.atan2(seat.screen[1] - goalY, seat.seatZ - seat.screen[2]);
+      camera.rotation.set(camera.rotation.x + (targetPitch - camera.rotation.x) * t, yaw * (1 - t), 0, 'YXZ');
+    } else {
+      camera.position.set(x, y + eyeHeight, z);
+      camera.rotation.set(player.pitch, player.yaw, 0, 'YXZ');
+    }
     if (clock.elapsedTime - lastUpdate.current > 0.15) {
       lastUpdate.current = clock.elapsedTime;
       updateHud(player.position, player.yaw, player.pitch);
@@ -221,6 +233,13 @@ function Campus() {
   const [mapOpen, setMapOpen] = useState(false);
   const [selected, setSelected] = useState(0);
   const [panel, setPanel] = useState(null);
+  const [seat, setSeat] = useState(null);
+  const [showDesktop, setShowDesktop] = useState(false);
+  const [laptopOn, setLaptopOn] = useState(true);
+  const [draft, setDraft] = useState('');
+  const deviceInput = useRef({ kind: '', at: 0 });
+  const seatTimer = useRef(null);
+  useEffect(() => () => clearTimeout(seatTimer.current), []);
   const [target, setTarget] = useState(null);
   const [progress, setProgress] = useState(loadProgress);
   const [cinematic, setCinematic] = useState(false);
@@ -255,27 +274,53 @@ function Campus() {
     pause(true);
   }, [pause]);
   const toggleMap = useCallback(() => {
-    if (panel) return;
+    if (panel || seat) return;
     if (mapOpen) {
       setMapOpen(false);
       pause(false);
     } else openMap();
-  }, [mapOpen, openMap, panel, pause]);
+  }, [mapOpen, openMap, panel, pause, seat]);
   const openPanel = useCallback(id => {
-    if (!id || mapOpen || panel) return;
+    if (!id || mapOpen || panel || seat) return;
+    if (id === mainStation.id || id === laptopStation.id) {
+      pause(true);
+      setSeat(id === mainStation.id ? mainStation : laptopStation);
+      if (!canRender || reducedMotion) setShowDesktop(true);
+      else seatTimer.current = setTimeout(() => setShowDesktop(true), 420);
+      return;
+    }
     changeProgress(recordClue(progress, id));
     pause(true);
     setPanel(id);
-  }, [changeProgress, mapOpen, panel, pause, progress]);
+  }, [canRender, changeProgress, mapOpen, panel, pause, progress, reducedMotion, seat]);
   const closePanel = useCallback(() => {
     setPanel(null);
     pause(false);
   }, [pause]);
+  const leaveDesk = useCallback(() => {
+    clearTimeout(seatTimer.current);
+    setShowDesktop(false);
+    setSeat(null);
+    pause(false);
+  }, [pause]);
+  useEffect(() => {
+    if (!seat || showDesktop) return;
+    const escape = event => { if (event.key === 'Escape') leaveDesk(); };
+    window.addEventListener('keydown', escape);
+    return () => window.removeEventListener('keydown', escape);
+  }, [seat, showDesktop, leaveDesk]);
+  const powered = seat?.id === laptopStation.id ? laptopOn : progress.computerOn;
+  const togglePower = () => {
+    if (seat?.id === laptopStation.id) setLaptopOn(value => !value);
+    else changeProgress({ ...progress, computerOn: !progress.computerOn });
+  };
+  const inspectSavedPage = () => changeProgress(recordClue(progress, 'computer', powered));
   const updateHud = useCallback((next, yaw, pitch) => {
     setPosition(next);
     setTarget(focusObject(next, yaw, pitch, progress));
   }, [progress]);
   const jump = useCallback(floor => {
+    if (seat) return;
     const player = state.current;
     player.position = startingPosition(floor);
     player.yaw = 0;
@@ -285,7 +330,7 @@ function Campus() {
     setPosition(player.position);
     setTarget(null);
     setSelected(floor);
-  }, []);
+  }, [seat]);
   const action = useCallback(key => {
     const shorthand = { KeyP: 'phone', KeyB: 'bag', KeyH: 'hint' };
     if (key === 'KeyE') {
@@ -312,8 +357,8 @@ function Campus() {
             shadow-camera-top={52} shadow-camera-bottom={-52} shadow-camera-far={129}
             shadow-normalBias={0.08} shadow-bias={-0.0002} shadow-radius={3} />
           <World />
-          <Props computerOn={progress.computerOn} mapTaken={progress.mapTaken} cinematic={cinematic} reducedMotion={reducedMotion} />
-          <WalkCamera state={state} updateHud={updateHud} />
+          <Props computerOn={progress.computerOn} laptopOn={laptopOn} seat={seat} input={deviceInput} mapTaken={progress.mapTaken} cinematic={cinematic} reducedMotion={reducedMotion} />
+          <WalkCamera state={state} updateHud={updateHud} seat={seat} reducedMotion={reducedMotion} />
         </Canvas>
       </RenderBoundary>
     </div> : <MapWalkthrough stop={stop} position={position} progress={progress} onVisit={visitStop} onInspect={openPanel} />}
@@ -324,7 +369,7 @@ function Campus() {
       <div className="case-task"><strong>{progress.found.length}/3 Clues found</strong><span>{objective(progress)}</span></div>
     </div>
     <button className="campus-map-button" type="button" onClick={toggleMap} aria-expanded={mapOpen}>Map <kbd>M</kbd></button>
-    {!mapOpen && !panel && <>
+    {!mapOpen && !panel && !seat && <>
       {canRender && <><div className="campus-crosshair" aria-hidden="true" /><TouchPad state={state} /></>}
       {target && <button className="case-interact" type="button" onClick={() => action('KeyE')}><kbd>E</kbd> {target.label}</button>}
       <div className="case-dock" aria-label="Case tools">
@@ -346,6 +391,9 @@ function Campus() {
         <button type="button" key={f.name} aria-pressed={selected === i} onClick={() => setSelected(i)}>{f.name}</button>)}</div>
       <CampusMap selected={selected} position={position} progress={progress} />
     </section>}
+    {seat && showDesktop && <AdminDesktop device={seat} on={powered} onPower={togglePower}
+      onExit={leaveDesk} onEvidence={inspectSavedPage} found={progress.found.includes('computer')}
+      input={deviceInput} draft={draft} setDraft={setDraft} />}
     {panel && <CasePanel panel={panel} progress={progress} onProgress={changeProgress}
       onClose={closePanel} onMap={openMap} cinematic={cinematic} onQuality={setCinematic} />}
   </div>;

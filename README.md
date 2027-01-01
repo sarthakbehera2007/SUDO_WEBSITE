@@ -23,6 +23,14 @@ Open the URL printed by Vite and choose **Game**, or append `#game` to the URL. 
 - Browsers without WebGL can complete the same chapter with location buttons in Map Walkthrough. Chapter 2 starts at the kiosk after approval and implementation.
 - Graphics starts in Balanced mode. Cinematic adds soft shadows, a local planar floor reflection, dust, translucent light shafts, color grading, and a light temporal trail during camera motion. Reduced-motion settings suppress character idle movement and camera trails. The procedural HDR environment, instancing and PBR materials are available in both modes.
 
+## Admin Office workstation
+
+The admin workstation and guest laptop use the same offline case archive. Approach either chair and press **E**. The camera moves to the screen, then the device fills the viewport. **Esc** or **Leave seat** returns to the room. Switch the devices on or off from their power controls.
+
+Use **Inbox** to open the revalidation email and inspect its saved page, which records the workstation clue for Chapter 1. **Files** includes editable session notes. **Browser** accepts only the three saved .example addresses. **Terminal** reads the sample files and notes through preset commands. No external navigation, real logins, or message sending is enabled.
+
+Devices without WebGL can use **Admin Office** in the map walkthrough to review the same desktop and evidence flow.
+
 ## Edit the campus
 
 All architectural measurements and placements are in `game/layout.json`. Coordinates are in metres. Front follows positive Z. Each room rectangle is `[minX, minZ, maxX, maxZ]`, with a corridor-facing `door` side. Optional `doorAt` and `doorWidth` set its position along that wall and its clear width. Exterior wall segments, windows, room walls, stairs, roof, the map and collisions are generated from the layout.

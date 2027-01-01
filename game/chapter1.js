@@ -35,9 +35,9 @@ export function restoreProgress(raw) {
   }
 }
 
-export function recordClue(progress, id) {
+export function recordClue(progress, id, sourceOn = progress.computerOn) {
   if (!progress.mapTaken || !Object.hasOwn(clues, id) || progress.found.includes(id)) return progress;
-  if (id === 'computer' && !progress.computerOn) return progress;
+  if (id === 'computer' && !sourceOn) return progress;
   return { ...progress, found: [...progress.found, id] };
 }
 
@@ -70,7 +70,7 @@ export function hintFor(progress) {
   if (!progress.mapTaken) return 'Use the Entry gate. The security desk is just inside on your left.';
   if (progress.completed) return 'The attendance kiosk is near the Exit gate. Open your map to see the marker.';
   if (!progress.found.includes('noticeboard')) return 'Look for the red cancellation notice on the inside wall of the Admin Office.';
-  if (!progress.found.includes('computer')) return 'Inspect the monitor at the far end of the office. If it is dark, switch it on.';
+  if (!progress.found.includes('computer')) return 'Sit at the admin computer or laptop. In Inbox, open the revalidation message and view its saved page.';
   if (!progress.found.includes('note')) return 'Look for the small paper on the desk, to the right of the monitor.';
   return 'Open Evidence Bag, load Mira’s note in the Base64 decoder, and enter what it says in the location field.';
 }

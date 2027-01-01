@@ -3,7 +3,7 @@ import { clues, decodeNote, encodedNote, flag, hintFor, submitLocation } from '.
 import { cameraPlacements } from './propLayout.js';
 
 const headline = {
-  reception: 'Security Reception', noticeboard: 'Open house noticeboard', computer: 'Admin workstation',
+  reception: 'Security Reception', noticeboard: 'Open house noticeboard',
   note: 'Mira’s note', mira: 'Mira · Student volunteer', phone: 'Guest phone',
   bag: 'Evidence Bag', hint: 'Mira’s hint', kiosk: 'Attendance kiosk',
   servers: 'Server Room', cctv: 'CCTV console', quality: 'Graphics',
@@ -72,7 +72,7 @@ export function CasePanel({ panel, progress, onProgress, onClose, onMap, cinemat
   }, []);
   const object = clues[panel];
   let content;
-  if (object && (panel !== 'computer' || progress.computerOn)) content = <>
+  if (object) content = <>
     <p>{object.detail}</p><code className="case-reading">{object.content}</code>
   </>;
   switch (panel) {
@@ -82,15 +82,6 @@ export function CasePanel({ panel, progress, onProgress, onClose, onMap, cinemat
         <button type="button" onClick={() => { onProgress({ ...progress, mapTaken: true }); onMap(); }}>
           {progress.mapTaken ? 'Open campus map' : 'Take campus map'}
         </button>
-      </>;
-      break;
-    case 'computer':
-      content = <>{progress.computerOn ? content : <p>The monitor is dark. Switch on the workstation to inspect the saved page.</p>}
-        <button type="button" onClick={() => {
-          const next = { ...progress, computerOn: !progress.computerOn };
-          if (next.computerOn && next.mapTaken && !next.found.includes('computer')) next.found = [...next.found, 'computer'];
-          onProgress(next);
-        }}>{progress.computerOn ? 'Switch computer off' : 'Switch computer on'}</button>
       </>;
       break;
     case 'mira':

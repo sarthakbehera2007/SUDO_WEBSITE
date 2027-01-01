@@ -2,6 +2,7 @@ import React, { memo, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
 import { cameraPlacements, cctvDesk, figures, hotspots, mapPosition, racks, workstation } from './propLayout.js';
+import { AdminStations } from './AdminStations.jsx';
 import { CameraFinish, LightShaft, LobbyFloor, ReflectionPatch, RoomDust, randomSource } from './Materials.jsx';
 
 export function Block({ pos, size, color, metalness = 0, roughness = 0.74, emission = false }) {
@@ -179,7 +180,7 @@ function Servers() {
   </group>);
 }
 
-export const Props = memo(function Props({ computerOn, mapTaken, cinematic, reducedMotion }) {
+export const Props = memo(function Props({ computerOn, laptopOn, seat, input, mapTaken, cinematic, reducedMotion }) {
   const note = hotspots.find(point => point.id === 'note').at;
   const board = hotspots.find(point => point.id === 'noticeboard').at;
   return <>
@@ -187,9 +188,7 @@ export const Props = memo(function Props({ computerOn, mapTaken, cinematic, redu
     <LobbyFloor position={[-0.5, 0.02, 12.6]} size={[17, 8.2]} color="#b0ac97" />
     <LobbyFloor position={[workstation.x, 0.013, 2]} size={[8.7, 7.8]} color="#a8a18a" />
     <Desk pos={[workstation.x, 0, workstation.z]} width={3.4} depth={0.94} />
-    <Monitor pos={[workstation.x - 0.5, 1.13, workstation.z + 0.10]} on={computerOn}
-      text={'YOUR ACCOUNT:\n0'} color="#f3a08e" />
-    <Block pos={[workstation.x - 1.27, 0.99, workstation.z]} size={[0.24, 0.35, 0.41]} color="#29343d" metalness={0.48} />
+    <AdminStations computerOn={computerOn} laptopOn={laptopOn} seat={seat} input={input} reducedMotion={reducedMotion} />
     <Block pos={[note[0], 0.833, note[2] - 0.09]} size={[0.32, 0.015, 0.22]} color="#e5c77c" />
     <Screen text={'SUDO OPEN HOUSE\nCANCELLED'} pos={[board[0], board[1], board[2]]} size={[2.2, 0.95]} angle={Math.PI}
       color="#ff947a" background="#30212a" />
