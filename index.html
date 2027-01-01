@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090c0e">
+<meta name="description" content="Enter the SUDO Cyber Security Society at SUIIT through the club portal, a simulated terminal, or a campus investigation.">
+<title>SUDO / Campus Files</title>
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<div class="shell">
+<header>
+  <a class="brand" href="#" aria-label="SUDO home"><span class="mark">&gt;_</span><strong>SUDO</strong><span class="brand-caption">CYBER SECURITY<br>SOCIETY / SUIIT</span></a>
+  <span class="connection"><span></span> <b id="system-state">SYSTEM READY</b></span>
+</header>
+<main>
+<section id="home" class="launcher" aria-labelledby="main-title">
+  <div class="hero">
+    <p class="eyebrow"><span class="line"></span> SUIIT CYBER SECURITY SOCIETY</p>
+    <h1 id="main-title" tabindex="-1">SUDO<span>.</span></h1>
+    <p class="subtitle">Launch the club portal, explore with commands, or follow the clues through campus.</p>
+  </div>
+  <div class="mode-label">SELECT A MODE</div>
+  <div class="modes">
+    <a href="#normal" class="mode"><span class="glyph" aria-hidden="true">▤</span><span class="mode-text"><strong>Normal</strong><span>Browse the society, activities and ways to get involved.</span></span><span class="action">Open portal</span></a>
+    <a href="#terminal" class="mode"><span class="glyph" aria-hidden="true">&gt;_</span><span class="mode-text"><strong>Terminal</strong><span>Explore SUDO through a simulated command line.</span></span><span class="action">Launch terminal</span></a>
+    <a href="#game" class="mode game-card"><span class="glyph" aria-hidden="true">⌖</span><span class="mode-text"><strong>Game</strong><span>Check in at the security desk and collect your campus map.</span></span><span class="action">Enter campus</span></a>
+  </div>
+</section>
+<section id="normal" class="screen" aria-labelledby="normal-title" hidden>
+  <a class="back" href="#">‹ Mode selection</a>
+  <p class="eyebrow"><span class="line"></span> NORMAL MODE</p>
+  <h2 id="normal-title" tabindex="-1">SUDO at SUIIT</h2>
+  <p class="subtitle">Explore cybersecurity with other students through ethical practice, CTFs and research.</p>
+  <div class="info">
+    <article><h3>Workshops</h3><p>Learn to examine a suspicious message and explain the clues you found.</p></article>
+    <article><h3>CTFs</h3><p>Work through training puzzles, collect flags and share how you solved them.</p></article>
+    <article><h3>Projects</h3><p>Turn a security question into a prototype, a write-up or a defensive tool.</p></article>
+  </div>
+  <p class="muted">Event dates and recruitment details will appear here when confirmed by the society.</p>
+</section>
+<section id="terminal" class="screen" aria-labelledby="terminal-title" hidden>
+  <a class="back" href="#">‹ Mode selection</a>
+  <p class="eyebrow"><span class="line"></span> TERMINAL MODE</p>
+  <h2 id="terminal-title" tabindex="-1">Campus terminal</h2>
+  <div class="terminal-window">
+    <div class="terminal-bar"><span class="terminal-dots" aria-hidden="true">● ● ●</span> guest@suiit</div>
+    <div id="transcript" role="log" aria-label="Terminal output">SUDO campus terminal
+Type help to see the available commands.</div>
+    <form id="command-form" autocomplete="off">
+      <label for="command"><span class="prompt">guest@suiit</span> $ <span class="sr-only">Command</span></label>
+      <input id="command" maxlength="80" autocapitalize="off" spellcheck="false">
+      <button type="submit">Run</button>
+    </form>
+  </div>
+  <div class="commands" aria-label="Suggested commands"><button data-command="help">help</button><button data-command="about">about</button><button data-command="map">map</button><button data-command="play">play</button></div>
+  <p class="muted">Simulated commands only. Use fictional data.</p>
+</section>
+<section id="game" class="screen" aria-labelledby="game-title" hidden>
+  <a class="back" href="#">‹ Mode selection</a>
+  <p class="eyebrow"><span class="line"></span> CAMPUS FILES / PROLOGUE</p>
+  <h2 id="game-title" tabindex="-1">The Account That Never Existed</h2>
+  <div class="game-scene">
+    <h3>Security Desk</h3>
+    <p>You arrive for the SUDO open house. The guard hands you a folded map. Someone has circled Lab 02 in blue ink.</p>
+    <blockquote>“Before you head up, look at the noticeboard. It says the open house is cancelled.”</blockquote>
+    <button id="collect" type="button" aria-controls="campus-map" aria-expanded="false">Collect campus map</button>
+    <div id="campus-map" hidden>
+      <h3>Campus map</h3>
+      <dl>
+        <div><dt>Ground floor</dt><dd>Security Desk · Admin Office · Attendance Kiosk</dd></div>
+        <div><dt>First floor</dt><dd>Library · Exam Cell</dd></div>
+        <div><dt>Second floor</dt><dd><strong>Lab 02</strong> · CCTV Room</dd></div>
+      </dl>
+      <p class="muted">Map collected. The next chapter begins in the Admin Office.</p>
+    </div>
+  </div>
+</section>
+</main>
+<footer><span>SAMBALPUR UNIVERSITY INSTITUTE OF INFORMATION TECHNOLOGY</span><button id="restart" type="button">Replay boot</button></footer>
+</div>
+<dialog id="boot" aria-labelledby="boot-title">
+  <div class="boot-panel">
+    <span class="mark" aria-hidden="true">&gt;_</span>
+    <h2 id="boot-title">Booting SUDO</h2>
+    <p id="boot-status" role="status">Initializing campus portal…</p>
+    <progress id="progress" max="100" value="12" aria-label="Boot progress"></progress>
+    <button id="skip" type="button" autofocus>Skip boot</button>
+  </div>
+</dialog>
+</body>
+</html>
