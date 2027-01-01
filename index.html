@@ -45,22 +45,8 @@
   </div>
   <p class="muted">Event dates and recruitment details will appear here when confirmed by the society.</p>
 </section>
-<section id="terminal" class="screen" aria-labelledby="terminal-title" hidden>
-  <a class="back" href="#">‹ Mode selection</a>
-  <p class="eyebrow"><span class="line"></span> TERMINAL MODE</p>
-  <h2 id="terminal-title" tabindex="-1">Campus terminal</h2>
-  <div class="terminal-window">
-    <div class="terminal-bar"><span class="terminal-dots" aria-hidden="true">● ● ●</span> guest@suiit</div>
-    <div id="transcript" role="log" aria-label="Terminal output">SUDO campus terminal
-Type help to see the available commands.</div>
-    <form id="command-form" autocomplete="off">
-      <label for="command"><span class="prompt">guest@suiit</span> $ <span class="sr-only">Command</span></label>
-      <input id="command" maxlength="80" autocapitalize="off" spellcheck="false">
-      <button type="submit">Run</button>
-    </form>
-  </div>
-  <div class="commands" aria-label="Suggested commands"><button data-command="help">help</button><button data-command="about">about</button><button data-command="map">map</button><button data-command="play">play</button></div>
-  <p class="muted">Simulated commands only. Use fictional data.</p>
+<section id="terminal" aria-label="SUDO Terminal Mode" hidden>
+  <div id="terminal-root" tabindex="-1"><p class="terminal-starting">Loading SUDO.OS…</p></div>
 </section>
 <section id="game" aria-label="SUDO Campus Files" hidden>
   <a class="back" href="#">‹ Mode selection</a>

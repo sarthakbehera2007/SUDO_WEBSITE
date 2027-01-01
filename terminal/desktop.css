@@ -1,0 +1,179 @@
+body.terminal-view > .shell > header, body.terminal-view > .shell > footer { display: none; }
+body.terminal-view > .shell > main { width: 100%; max-width: none; margin: 0; padding: 0; }
+.terminal-starting { color: #e6edf3; margin: 1.25rem; }
+.sudo-desktop {
+  --desk-bg: #0a0e14; --desk-panel: #151a23; --desk-window: #0d1117; --desk-title: #1c2330;
+  --desk-border: #2b3548; --desk-text: #e6edf3; --desk-muted: #8b949e;
+  --desk-blue: #367bf0; --desk-green: #39d98a; --desk-red: #ff5c70; --desk-yellow: #f5c451;
+  --desk-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+  position: relative; isolation: isolate; display: flex; flex-direction: column; overflow: hidden;
+  height: 100vh; height: 100dvh; color: var(--desk-text);
+  font-family: 'Inter Variable', Inter, system-ui, sans-serif; color-scheme: dark;
+  background: linear-gradient(126deg, #0A0E14 10%, #111B2E 100%);
+}
+.sudo-desktop *, .sudo-desktop *::before, .sudo-desktop *::after { box-sizing: border-box; }
+.sudo-desktop.wallpaper-slate { background: linear-gradient(120deg, #0a0e14, #1c2d36); }
+.sudo-desktop.wallpaper-midnight { background: linear-gradient(120deg, #0a0e14, #241a32); }
+.sudo-desktop button {
+  border: 1px solid var(--desk-border); border-radius: 5px; background: var(--desk-title);
+  padding: .36rem .6rem; color: var(--desk-text); font-size: .84rem; font-weight: 550; line-height: 1.25;
+  font-family: inherit; cursor: pointer; transition: background-color 160ms, color 160ms, border-color 160ms, box-shadow 160ms;
+}
+.sudo-desktop button:hover { background: #283346; border-color: #50719c; }
+.sudo-desktop button:active { background: #304562; }
+.sudo-desktop button[aria-pressed=true] { background: #233653; border-color: #4d7ccb; }
+.sudo-desktop button:focus-visible, .sudo-desktop input:focus-visible { outline: 2px solid #84b2ff; outline-offset: 2px; }
+.sudo-desktop button:disabled { cursor: default; opacity: .45; }
+.sudo-desktop :is(.sudo-primary) { background: var(--desk-blue); color: white; border-color: #6f9eec; }
+.sudo-desktop :is(.sudo-primary):hover { background: #528efb; }
+.sudo-desktop :is(.sudo-join) { background: var(--desk-green); color: #09231a; border-color: #5ae5a6; }
+.sudo-desktop :is(.sudo-join):hover { background: #70edab; }
+.sudo-topbar {
+  position: relative; z-index: 50000; display: flex; justify-content: space-between; align-items: stretch; gap: .45rem;
+  height: 36px; flex: 0 0 36px; background: var(--desk-panel); border-bottom: 1px solid #2a3549; padding: 0 .43rem;
+}
+.sudo-top-left, .sudo-pinned, .sudo-tasks, .sudo-status { display: flex; align-items: center; min-width: 0; gap: .2rem; }
+.sudo-top-left { flex: 1; }
+.sudo-topbar button { display: inline-flex; align-items: center; gap: .37rem; height: 28px; padding: .25rem .48rem; white-space: nowrap; }
+.sudo-pinned, .sudo-tasks { border-left: 1px solid #394456; margin-left: .2rem; padding-left: .37rem; }
+.sudo-pinned button, .sudo-status button { border-color: transparent; background: transparent; }
+.sudo-tasks { overflow: auto hidden; scrollbar-width: none; }
+.sudo-tasks button { font-size: .74rem; overflow: hidden; max-width: 10rem; border-color: transparent; }
+.sudo-tasks span { overflow: hidden; text-overflow: ellipsis; }
+.sudo-status { flex-shrink: 0; gap: .57rem; color: #b9c3d2; }
+.sudo-status > span { display: flex; }
+.sudo-status time { font: 600 .76rem var(--desk-mono); }
+.sudo-status button.sudo-power { padding: .29rem; }
+.sudo-workspace {
+  position: relative; flex: 1 1 auto; min-height: 0; overflow: hidden;
+  background:
+    repeating-linear-gradient(to right, #668bd80b 0 1px, transparent 1px 54px),
+    repeating-linear-gradient(to bottom, #668bd80b 0 1px, transparent 1px 54px),
+    radial-gradient(ellipse at 82% 45%, #467bb33a 0, transparent 55%);
+}
+.sudo-workspace:focus { outline: none; }
+.desk-emblem { position: absolute; right: 5.5%; top: 50%; width: min(46vw, 480px); max-height: 70%; transform: translateY(-47%); opacity: .27; pointer-events: none; }
+.sudo-wall-brand { position: absolute; right: 5%; bottom: 4%; font: 740 clamp(1.1rem, 2.3vw, 2.4rem) var(--desk-mono); letter-spacing: .06em; color: #92b6e590; pointer-events: none; }
+.sudo-wall-brand span { color: #779cd477; }
+.sudo-desktop-icons { display: grid; grid-template-columns: repeat(2, minmax(5rem, 1fr)); grid-auto-rows: 5.9rem; align-content: start; gap: .55rem .22rem; width: 11rem; padding: 1rem .55rem; position: absolute; top: 0; left: 0; }
+.sudo-desktop-icons button {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .32rem;
+  border-color: transparent; background: transparent; padding: .23rem .15rem; font-size: .72rem;
+  text-shadow: 0 1px 4px #070b14; border-radius: 6px; user-select: none;
+}
+.sudo-desktop-icons button:hover, .sudo-desktop-icons button[aria-pressed=true] { background: #2542696d; border-color: #5c8ada6b; }
+.sudo-icon-tile {
+  display: grid; place-items: center; width: 64px; height: 64px; border-radius: 14px; color: #c3dcfc;
+  background: linear-gradient(146deg, #25436a, #132236);
+  border: 1px solid #6294ce72; box-shadow: 0 5px 13px #05080d90, inset 0 1px 0 #a0ceff2b;
+}
+.tile-events, .tile-ctf { color: #eed197; background: linear-gradient(146deg,#4b3c32,#25212b); border-color: #b58b5a72; }
+.tile-join { color: #b0f3c9; background: linear-gradient(146deg, #244a43, #162c30); border-color: #70c2a167; }
+.tile-team, .tile-normal { color: #d6d9ff; background: linear-gradient(146deg,#3c4169,#222739); border-color: #a1a7e56b; }
+.sudo-window { position: absolute; display: flex; flex-direction: column; min-height: 0; min-width: 0; border: 1px solid var(--desk-border); border-radius: 8px; overflow: hidden; background: var(--desk-window); box-shadow: 0 14px 54px #0008; animation: sudo-window-enter 170ms ease-out; }
+.sudo-window.is-active { border-color: var(--desk-blue); box-shadow: 0 14px 55px #000a, 0 0 0 1px #367bf027; }
+.sudo-window.is-full { inset: 0; width: auto; height: auto; border-radius: 0; }
+@keyframes sudo-window-enter { from { opacity: 0; transform: translateY(5px); } }
+.sudo-titlebar {
+  display: flex; align-items: center; justify-content: space-between; height: 37px; flex: 0 0 37px;
+  background: var(--desk-title); padding: 0 .32rem 0 .68rem; color: #bcd5f9; border-bottom: 1px solid var(--desk-border);
+  user-select: none; touch-action: none; cursor: grab;
+}
+.sudo-titlebar:active { cursor: grabbing; }
+.sudo-titlebar > div { display: flex; align-items: center; gap: .48rem; min-width: 0; }
+.sudo-titlebar h2 { margin: 0; font-size: .84rem; font-weight: 650; color: var(--desk-text); white-space: nowrap; }
+.sudo-titlebar h2 span { color: var(--desk-muted); font: .7rem var(--desk-mono); margin-left: .55rem; }
+.sudo-window-controls button { display: grid; place-items: center; width: 29px; height: 28px; border-color: transparent; background: transparent; padding: 0; }
+.sudo-desktop .sudo-window-close:hover, .sudo-desktop .sudo-window-close:active { background: var(--desk-red); color: #150d14; border-color: #ff9da8; }
+.sudo-window-body { flex: 1; overflow: auto; min-height: 0; }
+.sudo-resize { position: absolute; bottom: 0; right: 0; width: 18px; height: 18px; z-index: 1; cursor: nwse-resize; touch-action: none; background: linear-gradient(135deg, transparent 54%, #314765 55% 62%, transparent 63% 72%, #5475a0 73% 79%, transparent 80%); }
+.sudo-terminal { --prompt-accent: #76b9ff; --prompt-path: #39d98a; --term-bg: #0d1117f0; height: 100%; min-height: 0; display: flex; flex-direction: column; background: var(--term-bg); font: .89rem/1.5 var(--desk-mono); }
+.sudo-window:has(.sudo-terminal) { background: transparent; }
+.sudo-terminal.scheme-matrix { --prompt-accent: #7ff4a9; --prompt-path: #39D98A; --term-bg: #071510f0; }
+.sudo-terminal.scheme-amber { --prompt-accent: #ffd786; --prompt-path: #f5c451; --term-bg: #19150ff0; }
+.sudo-term-scroll { flex: 1; min-height: 0; overflow: auto; padding: 1.04rem 1.2rem; scrollbar-color: #465972 #151a23; }
+.sudo-term-intro { color: var(--desk-muted); margin-bottom: 1.05rem; }
+.sudo-term-intro strong { display: block; color: var(--prompt-accent); font: 700 clamp(1.32rem, 3vw, 2rem) var(--desk-mono); letter-spacing: .035em; margin-bottom: .12rem; }
+.sudo-term-intro p { margin: .68rem 0 0; }
+.sudo-term-intro code { color: var(--prompt-path); }
+.sudo-prompt { color: var(--prompt-accent); display: inline; white-space: nowrap; }
+.sudo-prompt span:first-child:not(:last-child) { display: block; }
+.sudo-prompt b { font-weight: 650; color: var(--prompt-path); }
+.sudo-prompt em { font-style: normal; color: var(--desk-text); }
+.sudo-term-typed { padding-left: .5rem; overflow-wrap: anywhere; }
+.sudo-term-entry { margin-bottom: .82rem; }
+.sudo-term-entry pre, .sudo-file-preview { color: var(--desk-text); font: inherit; line-height: 1.58; white-space: pre-wrap; overflow-wrap: anywhere; margin: .53rem 0 0; }
+.sudo-command { display: flex; align-items: end; gap: .6rem; }
+.sudo-command > div { flex: 1; min-width: 0; }
+.sudo-command input {
+  width: calc(100% - 4ch); min-width: 3rem; margin-left: .5rem; font: inherit; padding: .16rem .28rem;
+  background: #151e2b9c; color: var(--desk-text); border: 1px solid #3d567282; border-radius: 3px; caret-color: var(--prompt-path);
+}
+.sudo-command .sudo-command-run { font: .76rem var(--desk-mono); }
+.sudo-quick { display: flex; flex-wrap: wrap; gap: .38rem; padding: .59rem .78rem; border-top: 1px solid var(--desk-border); background: #111923; }
+.sudo-quick button { font: 650 .74rem var(--desk-mono); }
+.sudo-suggestions { margin-top: .42rem; color: var(--prompt-accent); white-space: pre-wrap; overflow-wrap: anywhere; }
+.sudo-menu {
+  position: absolute; z-index: 50001; padding: .35rem; min-width: 194px; max-width: calc(100vw - 1rem); border: 1px solid var(--desk-border);
+  border-radius: 7px; background: #151d29; box-shadow: 0 12px 35px #0009; animation: sudo-window-enter 160ms ease-out;
+  max-height: calc(100dvh - 52px); overflow-y: auto;
+}
+.sudo-menu-apps { top: 40px; left: .44rem; width: 255px; }
+.sudo-menu-power { top: 40px; right: .42rem; }
+.sudo-menu button { width: 100%; border-color: transparent; background: transparent; display: flex; text-align: left; align-items: center; gap: .57rem; }
+.sudo-menu button svg { color: #9dc2f6; flex: 0 0 auto; }
+.sudo-menu button kbd { color: #a6b8d0; font: .61rem var(--desk-mono); margin-left: auto; }
+.sudo-toast { position: absolute; z-index: 50002; right: 1rem; bottom: 1.3rem; background: #172238; padding: .65rem .85rem; border-radius: 6px; font-size: .8rem; border: 1px solid #526b94; }
+.sudo-mobile-dock { display: none; }
+.sudo-club-page { padding: clamp(1rem, 4vw, 1.9rem); }
+.sudo-page-eyebrow { font: 650 .7rem var(--desk-mono); letter-spacing: .09em; color: #9ac4fb; }
+.sudo-club-page h2 { font-size: clamp(1.45rem, 4vw, 2.16rem); margin: .48rem 0 .52rem; letter-spacing: -.026em; }
+.sudo-club-page p { line-height: 1.52; color: #acb9c6; margin: .26rem 0 .63rem; }
+.sudo-content-list { display: grid; gap: .6rem; margin: 1rem 0; }
+.sudo-content-list section { border: 1px solid var(--desk-border); border-radius: 6px; background: #151d29; padding: .74rem .85rem; }
+.sudo-content-list h3 { margin: 0; font-size: .91rem; }
+.sudo-content-list p { margin-bottom: 0; font-size: .87rem; }
+.sudo-page-actions, .sudo-bookmarks { display: flex; flex-wrap: wrap; gap: .4rem; }
+.sudo-path { display: flex; align-items: center; gap: .5rem; padding: .58rem .65rem; background: #171f2c; border-bottom: 1px solid var(--desk-border); }
+.sudo-path code, .sudo-path input { background: #0b141e; flex: 1; min-width: 0; color: var(--desk-text); border: 1px solid var(--desk-border); border-radius: 4px; font: .8rem var(--desk-mono); padding: .36rem .47rem; }
+.sudo-path code { overflow-wrap: anywhere; }
+.sudo-file-body { display: grid; min-height: 100%; grid-template-columns: minmax(7rem,.68fr) 1fr; }
+.sudo-files { min-height: 100%; }
+.sudo-file-list { display: grid; gap: .24rem; align-content: start; padding: .64rem; border-right: 1px solid var(--desk-border); background: #151d29; }
+.sudo-file-list button { display: flex; align-items: center; gap: .4rem; text-align: left; overflow-wrap: anywhere; }
+.sudo-file-list button svg { flex: 0 0 auto; color: #97b9eb; }
+.sudo-file-preview { margin: 0; padding: .9rem; font: .83rem/1.55 var(--desk-mono); }
+.sudo-bookmarks { padding: .5rem .65rem; background: #111a26; border-bottom: 1px solid var(--desk-border); }
+.sudo-browser-error { padding: .25rem .74rem; color: var(--desk-yellow); }
+@media (max-height: 445px) and (min-width: 701px) {
+  .sudo-desktop-icons { grid-auto-rows: 4.8rem; gap: 0; }
+  .sudo-icon-tile { width: 52px; height: 52px; }
+}
+@media (max-width: 700px) {
+  .sudo-topbar { padding: 0 .18rem; }
+  .sudo-topbar :is(.sudo-apps-toggle, .sudo-power) { position: relative; }
+  .sudo-topbar :is(.sudo-apps-toggle, .sudo-power)::before { content: ''; position: absolute; inset: -8px -4px; }
+  .sudo-topbar .sudo-power { min-width: 36px; justify-content: center; }
+  .sudo-pinned, .sudo-tasks, .sudo-status > span { display: none; }
+  .sudo-status { gap: .4rem; }
+  .sudo-mobile-dock { display: flex; flex: 0 0 auto; justify-content: space-evenly; gap: .2rem; background: #151a23; border-top: 1px solid var(--desk-border); padding: .26rem .45rem max(.26rem, env(safe-area-inset-bottom)); }
+  .sudo-mobile-dock button { min-height: 44px; min-width: 52px; display: grid; place-items: center; justify-content: center; align-content: center; flex: 1; gap: .22rem; font-size: .67rem; border-color: transparent; }
+  .sudo-window-controls button { min-width: 44px; min-height: 44px; }
+  .sudo-titlebar { height: 45px; flex-basis: 45px; touch-action: auto; cursor: default; }
+  .sudo-quick button, .sudo-command button, .sudo-path button, .sudo-file-list button, .sudo-menu button, .sudo-bookmarks button, .sudo-page-actions button { min-height: 44px; }
+  .sudo-quick { display: flex; flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; scrollbar-width: thin; }
+  .sudo-command input, .sudo-path input { font-size: 16px; min-height: 44px; }
+  .sudo-term-scroll { padding: .82rem .7rem; }
+  .sudo-prompt { font-size: .77rem; }
+  .sudo-titlebar h2 span { display: none; }
+  .sudo-desktop-icons { grid-template-columns: repeat(3, minmax(4.3rem, 1fr)); width: min(100%, 17rem); gap: .33rem; }
+  .sudo-desktop-icons button { min-height: 44px; min-width: 44px; }
+  .desk-emblem { width: 72vw; right: -4%; opacity: .21; }
+  .sudo-wall-brand { bottom: .8rem; }
+  .sudo-toast { bottom: 3.8rem; }
+  .sudo-file-body { grid-template-columns: 1fr; }
+  .sudo-file-list { border-right: 0; border-bottom: 1px solid var(--desk-border); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sudo-desktop *, .sudo-desktop *::before { transition: none !important; animation: none !important; }
+}
