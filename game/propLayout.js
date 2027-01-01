@@ -1,0 +1,67 @@
+import layout from './layout.json' with { type: 'json' };
+
+const find = (floor, name) => layout.floors[floor].rooms.find(room => room.name === name).rect;
+const [ax, az, ax2, az2] = find(0, 'Admin Office');
+const adminMid = (ax + ax2) / 2;
+const [srvX, srvZ] = find(1, 'Server Room');
+const [ccX, ccZ, ccX2] = find(1, 'CCTV Room');
+const ccMid = (ccX + ccX2) / 2;
+const [rx, rz, rx2, rz2] = layout.lobby.desks[0].rect;
+const [kx, , kx2, kz2] = layout.lobby.desks[1].rect;
+
+export const mapPosition = [(rx + rx2) / 2, rz2 + 0.16];
+export const kioskPosition = [(kx + kx2) / 2, kz2 + 0.19];
+export const lab02 = find(1, 'Lab 02');
+export const adminPosition = [adminMid, az2];
+export const racks = Array.from({ length: 4 }, (_, i) => [srvX + 1.45 + (i % 2) * 2.15, srvZ + 3 + Math.floor(i / 2) * 2.1]);
+
+export const hotspots = [
+  { id: 'reception', label: 'Security reception', floor: 0, at: [mapPosition[0], 1.24, rz2 + 0.08], reach: 2.15 },
+  { id: 'noticeboard', label: 'Open house noticeboard', floor: 0, at: [adminMid - 2.1, 1.85, az2 - 0.19], reach: 2.35 },
+  { id: 'computer', label: 'Admin workstation', floor: 0, at: [adminMid - 0.5, 1.23, az + 2.12], reach: 2.3 },
+  { id: 'note', label: 'Note beside the monitor', floor: 0, at: [adminMid + 0.9, 0.89, az + 2.18], reach: 2.1 },
+  { id: 'mira', label: 'Talk to Mira', floor: 0, at: [ax2 - 1.7, 1.45, az2 - 1.65], reach: 2.15 },
+  { id: 'kiosk', label: 'Attendance kiosk', floor: 0, at: [kioskPosition[0], 1.44, kioskPosition[1]], reach: 2.06 },
+  { id: 'servers', label: 'Server rack status', floor: 1, at: [racks[0][0] + 0.6, 1.42, racks[0][1]], reach: 2.1 },
+  { id: 'cctv', label: 'CCTV console', floor: 1, at: [ccMid, 1.43, ccZ + 1.86], reach: 2.35 }
+];
+
+export const cameraPlacements = [
+  { name: 'CAM 01 / Entry', position: [-3.2, 2.76, 16.95], yaw: 0.85 },
+  { name: 'CAM 02 / Admin corridor', position: [adminMid + 2.1, 2.93, az2 + 0.16], yaw: -0.84 },
+  { name: 'CAM 03 / Courtyard', position: [-7.9, layout.storey + 2.42, 3.88], yaw: 2.25 },
+  { name: 'CAM 04 / East gate', position: [8.6, 2.85, 16.93], yaw: -0.72 },
+  { name: 'CAM 05 / Upper hall', position: [-7.8, 2 * layout.storey + 2.83, 4.15], yaw: 0.6 }
+];
+
+export const figures = [
+  { position: [(rx + rx2) / 2, 0, rz - 0.5], color: '#30485b', yaw: 0, skin: '#bb896b' },
+  { position: [ax2 - 1.7, 0, az2 - 1.65], color: '#8d594b', yaw: -0.5, skin: '#ab775a' },
+  { position: [adminMid - 1.23, 0, az + 1.21], color: '#687f83', yaw: 0.1, skin: '#a5765b' },
+  { position: [ax + 1.55, 0, az + 4.25], color: '#3d6a64', yaw: -0.84, skin: '#b37e60' },
+  { position: [ax2 - 1.53, 0, az + 3.25], color: '#646388', yaw: 1.3, skin: '#a66d51' },
+  { position: [13.8, 0, 25.3], color: '#526382', yaw: -2.5, skin: '#b3825b' }
+];
+
+function collision(x, z, width, depth, height, floor = 0) {
+  const y0 = floor * layout.storey;
+  return { rect: [x - width / 2, z - depth / 2, x + width / 2, z + depth / 2], y0, y1: y0 + height, kind: 'prop' };
+}
+
+export const propColliders = [
+  collision(adminMid, az + 1.72, 3.4, 0.95, 0.83),
+  collision(ccMid, ccZ + 1.34, 3.9, 0.85, 0.85, 1),
+  ...racks.map(([x, z]) => collision(x, z, 1.08, 1, 2.35, 1)),
+  ...figures.map(({ position: [x, , z] }) => collision(x, z, 0.39, 0.3, 1.72)),
+];
+
+export const workstation = { x: adminMid, z: az + 1.72 };
+export const cctvDesk = { x: ccMid, z: ccZ + 1.34, y: layout.storey };
+
+export const caseStops = [
+  { name: 'Security Reception', floor: 0, position: [mapPosition[0], mapPosition[1] + 1.5], objects: ['reception'] },
+  { name: 'Admin Office', floor: 0, position: [adminPosition[0], adminPosition[1] - 1.18], objects: ['mira', 'noticeboard', 'computer', 'note'] },
+  { name: 'Attendance Kiosk', floor: 0, position: [kioskPosition[0], kioskPosition[1] + 1.25], objects: ['kiosk'] },
+  { name: 'Server Room', floor: 1, position: [srvX + 4.5, srvZ + 1.5], objects: ['servers'] },
+  { name: 'CCTV Room', floor: 1, position: [ccMid, ccZ + 3.3], objects: ['cctv'] }
+];

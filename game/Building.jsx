@@ -1,5 +1,6 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
+import { useSurfaceMaps } from './Materials.jsx';
 import { bounds, doorFor, exteriorOpenings, floorTiles, floorWalls, layout, roofHeight } from './navigation.js';
 
 const { storey, slab, doorHeight } = layout;
@@ -19,6 +20,7 @@ function box(boxes, x, y, z, w, h, d, color) {
 
 function Beams({ boxes }) {
   const ref = useRef(null);
+  const maps = useSurfaceMaps('plaster');
   useLayoutEffect(() => {
     const matrix = new THREE.Matrix4();
     const scale = new THREE.Vector3();
@@ -34,9 +36,9 @@ function Beams({ boxes }) {
     ref.current.instanceColor.needsUpdate = true;
     ref.current.computeBoundingSphere();
   }, [boxes]);
-  return <instancedMesh ref={ref} args={[null, null, boxes.length]}>
+  return <instancedMesh ref={ref} args={[null, null, boxes.length]} castShadow receiveShadow>
     <boxGeometry />
-    <meshStandardMaterial roughness={0.92} />
+    <meshStandardMaterial {...maps} roughness={0.92} normalScale={[0.28, 0.28]} />
   </instancedMesh>;
 }
 
@@ -87,7 +89,7 @@ function roomSign(room, index) {
 }
 
 function roomBlocks(boxes, room, y) {
-  if (room.kind === 'utility') return;
+  if (room.kind === 'utility' || ['Admin Office', 'CCTV Room', 'Server Room'].includes(room.name)) return;
   const [x1, z1, x2, z2] = room.rect;
   const length = x2 - x1;
   const desk = (x, z, wide, monitor) => {

@@ -1,4 +1,5 @@
 import layout from './layout.json' with { type: 'json' };
+import { propColliders } from './propLayout.js';
 
 export { layout };
 const { width, depth, storey, slab, wall, doorWidth, doorHeight, floors, stairs, gardens } = layout;
@@ -102,7 +103,7 @@ export function floorWalls(floor) {
   return rectangles;
 }
 
-export const walls = floors.map((_, i) => floorWalls(i)).flat();
+export const walls = [...floors.flatMap((_, i) => floorWalls(i)), ...propColliders];
 
 export function floorTiles(index, isRoof = false) {
   const holes = [...gardens.map(g => g.rect)];

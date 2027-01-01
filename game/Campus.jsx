@@ -3,6 +3,11 @@ import { createRoot } from 'react-dom/client';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { PerspectiveCamera } from '@react-three/drei';
 import { Building } from './Building.jsx';
+import { Props } from './Props.jsx';
+import { Atmosphere } from './Materials.jsx';
+import { CasePanel } from './CasePanel.jsx';
+import { clues, focusObject, objective, recordClue, restoreProgress, storageKey } from './chapter1.js';
+import { adminPosition, caseStops, hotspots, kioskPosition, lab02, mapPosition } from './propLayout.js';
 import { attemptMove, bounds, contains, eyeHeight, layout, startingPosition } from './navigation.js';
 import './campus.css';
 
@@ -14,13 +19,18 @@ const World = memo(Building);
 const pitchLimit = Math.PI * 0.45;
 const floorOf = y => Math.min(2, Math.max(0, Math.round(y / layout.storey)));
 
-function useInputs(state, onMap, onJump) {
+function useInputs(state, onMap, onJump, onAction) {
   useEffect(() => {
     const player = state.current;
     const keydown = event => {
-      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      if (event.ctrlKey || event.metaKey || event.altKey || event.target?.closest?.('dialog') ||
+          ['INPUT', 'TEXTAREA', 'SELECT'].includes(event.target?.tagName)) return;
       if (event.code === 'KeyM' && !event.repeat) {
         onMap();
+        return;
+      }
+      if (['KeyE', 'KeyP', 'KeyB', 'KeyH'].includes(event.code) && !event.repeat) {
+        onAction(event.code);
         return;
       }
       if (['Digit1', 'Digit2', 'Digit3'].includes(event.code) && !event.repeat) {
@@ -28,7 +38,7 @@ function useInputs(state, onMap, onJump) {
         return;
       }
       const direction = directions[event.code];
-      if (direction && !player.paused && !['INPUT', 'TEXTAREA', 'SELECT'].includes(event.target?.tagName)) {
+      if (direction && !player.paused) {
         event.preventDefault();
         player.keys.add(event.code);
       }
@@ -44,7 +54,7 @@ function useInputs(state, onMap, onJump) {
       window.removeEventListener('blur', resetKeys);
       resetKeys();
     };
-  }, [state, onMap, onJump]);
+  }, [state, onMap, onJump, onAction]);
 }
 
 function WalkCamera({ state, updateHud }) {
@@ -115,13 +125,13 @@ function WalkCamera({ state, updateHud }) {
     camera.rotation.set(player.pitch, player.yaw, 0, 'YXZ');
     if (clock.elapsedTime - lastUpdate.current > 0.15) {
       lastUpdate.current = clock.elapsedTime;
-      updateHud(player.position);
+      updateHud(player.position, player.yaw, player.pitch);
     }
   });
   return null;
 }
 
-function CampusMap({ selected, position }) {
+function CampusMap({ selected, position, progress }) {
   const rooms = layout.floors[selected].rooms;
   const rect = ([x1, z1, x2, z2]) => ({ x: x1, y: z1, width: x2 - x1, height: z2 - z1 });
   return <svg viewBox="-34 -19 68 38" role="img" aria-label={layout.floors[selected].name + ' rooms'}>
@@ -139,6 +149,15 @@ function CampusMap({ selected, position }) {
       <rect {...rect(stair.rect)} className="map-stair" />
       <text x={(stair.rect[0] + stair.rect[2]) / 2} y={(stair.rect[1] + stair.rect[3]) / 2} textAnchor="middle" transform={`rotate(-90 ${(stair.rect[0] + stair.rect[2]) / 2} ${(stair.rect[1] + stair.rect[3]) / 2})`}>{stair.name}</text>
     </g>)}
+    {selected === 0 && <>
+      <circle cx={(progress.completed ? kioskPosition : progress.mapTaken ? adminPosition : mapPosition)[0]}
+        cy={(progress.completed ? kioskPosition : progress.mapTaken ? adminPosition : mapPosition)[1]} r="1.3" className="map-objective" />
+      <text x={mapPosition[0]} y={mapPosition[1] - 1.5} textAnchor="middle">Security</text>
+      <text x={kioskPosition[0]} y={kioskPosition[1] - 1.35} textAnchor="middle">Kiosk</text>
+    </>}
+    {selected === 1 && progress.mapTaken &&
+      <ellipse cx={(lab02[0] + lab02[2]) / 2} cy={(lab02[1] + lab02[3]) / 2}
+        rx={(lab02[2] - lab02[0]) * 0.46} ry="1.95" className="map-lab-ring" />}
     {selected === 0 && layout.gates.map(gate => <text key={gate.name} x={gate.x} y="16" textAnchor="middle">{gate.name}</text>)}
     {selected === floorOf(position.y) && <circle cx={Math.min(bounds[2], Math.max(bounds[0], position.x))} cy={Math.min(bounds[3], Math.max(bounds[1], position.z))} r=".66" className="map-player" />}
   </svg>;
@@ -161,28 +180,101 @@ function TouchPad({ state }) {
 class RenderBoundary extends Component {
   state = { failed: false };
   static getDerivedStateFromError() { return { failed: true }; }
+  componentDidCatch() { this.props.onFailed(); }
   render() {
     if (this.state.failed) return <p className="campus-fallback">The 3D renderer is unavailable on this device. You can still open the floor map.</p>;
     return this.props.children;
   }
 }
 
+function webglAvailable() {
+  try {
+    const context = document.createElement('canvas').getContext('webgl2');
+    context?.getExtension('WEBGL_lose_context')?.loseContext();
+    return Boolean(context);
+  } catch {
+    return false;
+  }
+}
+function MapWalkthrough({ stop, position, progress, onVisit, onInspect }) {
+  return <section className="case-map-walk" aria-label="Map walkthrough">
+    <h2>Map walkthrough</h2>
+    <p>WebGL is unavailable on this device. Select a location to continue the same investigation.</p>
+    <div className="case-row">
+      {caseStops.map(room => <button type="button" key={room.name}
+        aria-pressed={room === stop} onClick={() => onVisit(room)}>{room.name}</button>)}
+    </div>
+    <CampusMap selected={stop?.floor ?? 0} position={position} progress={progress} />
+    {stop && <div className="case-row" aria-label={'Inspect ' + stop.name}>
+      {hotspots.filter(item => stop.objects.includes(item.id) && (progress.mapTaken || !Object.hasOwn(clues, item.id)))
+        .map(item => <button type="button" key={item.id} onClick={() => onInspect(item.id)}>{item.label}</button>)}
+    </div>}
+  </section>;
+}
+function loadProgress() {
+  try { return restoreProgress(localStorage.getItem(storageKey)); }
+  catch { return restoreProgress(null); }
+}
+
 function Campus() {
   const [position, setPosition] = useState(() => startingPosition(0, true));
   const [mapOpen, setMapOpen] = useState(false);
   const [selected, setSelected] = useState(0);
+  const [panel, setPanel] = useState(null);
+  const [target, setTarget] = useState(null);
+  const [progress, setProgress] = useState(loadProgress);
+  const [cinematic, setCinematic] = useState(false);
+  const [canRender, setCanRender] = useState(webglAvailable);
+  const [stop, setStop] = useState(null);
+  const reportUnavailable = useCallback(() => setCanRender(false), []);
+  const visitStop = useCallback(room => {
+    const [x, z] = room.position;
+    const next = { x, y: room.floor * layout.storey, z };
+    state.current.position = next;
+    setPosition(next);
+    setStop(room);
+  }, []);
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const state = useRef({ position, yaw: 0, pitch: 0, keys: new Set(), touch: new Set(), paused: false });
-  const toggleMap = useCallback(() => {
+
+  const changeProgress = useCallback(next => {
+    setProgress(next);
+    try { localStorage.setItem(storageKey, JSON.stringify(next)); } catch { /* Memory-only play remains available. */ }
+  }, []);
+  const pause = useCallback(paused => {
     const player = state.current;
-    player.paused = !player.paused;
+    player.paused = paused;
     player.keys.clear();
     player.touch.clear();
-    if (player.paused) {
-      setSelected(floorOf(player.position.y));
-      if (document.pointerLockElement) document.exitPointerLock();
-    }
-    setMapOpen(player.paused);
+    if (paused && document.pointerLockElement) document.exitPointerLock();
   }, []);
+  const openMap = useCallback(() => {
+    setPanel(null);
+    setSelected(floorOf(state.current.position.y));
+    setMapOpen(true);
+    pause(true);
+  }, [pause]);
+  const toggleMap = useCallback(() => {
+    if (panel) return;
+    if (mapOpen) {
+      setMapOpen(false);
+      pause(false);
+    } else openMap();
+  }, [mapOpen, openMap, panel, pause]);
+  const openPanel = useCallback(id => {
+    if (!id || mapOpen || panel) return;
+    changeProgress(recordClue(progress, id));
+    pause(true);
+    setPanel(id);
+  }, [changeProgress, mapOpen, panel, pause, progress]);
+  const closePanel = useCallback(() => {
+    setPanel(null);
+    pause(false);
+  }, [pause]);
+  const updateHud = useCallback((next, yaw, pitch) => {
+    setPosition(next);
+    setTarget(focusObject(next, yaw, pitch, progress));
+  }, [progress]);
   const jump = useCallback(floor => {
     const player = state.current;
     player.position = startingPosition(floor);
@@ -191,45 +283,71 @@ function Campus() {
     player.keys.clear();
     player.touch.clear();
     setPosition(player.position);
+    setTarget(null);
     setSelected(floor);
   }, []);
-  useInputs(state, toggleMap, jump);
+  const action = useCallback(key => {
+    const shorthand = { KeyP: 'phone', KeyB: 'bag', KeyH: 'hint' };
+    if (key === 'KeyE') {
+      const player = state.current;
+      openPanel(focusObject(player.position, player.yaw, player.pitch, progress)?.id);
+    } else openPanel(shorthand[key]);
+  }, [openPanel, progress]);
+  useInputs(state, toggleMap, jump, action);
   const floor = floorOf(position.y);
   const room = layout.floors[floor].rooms.find(({ rect }) => contains(rect, position.x, position.z));
   const isOutside = !contains(bounds, position.x, position.z);
-  return <div className="campus">
-    <div className="campus-canvas">
-      <RenderBoundary>
-        <Canvas dpr={[1, 1.5]} gl={{ antialias: true }} fallback={<p className="campus-fallback">WebGL is unavailable. Open the floor map to view the layout.</p>}>
-          <PerspectiveCamera makeDefault fov={67} near={0.06} far={120} />
-          <color attach="background" args={['#98acba']} />
-          <fog attach="fog" args={['#a2b5bf', 54, 102]} />
-          <hemisphereLight args={['#f3f2df', '#8b9493', 2.25]} />
-          <directionalLight position={[-12, 22, 18]} color="#ffe7ca" intensity={1.25} />
+
+  return <div className={'campus' + (cinematic ? ' campus-cinematic' : '') + (canRender ? '' : ' campus-map-only')}>
+    {canRender ? <div className="campus-canvas">
+      <RenderBoundary onFailed={reportUnavailable} key={cinematic ? 'cinematic' : 'balanced'}>
+        <Canvas dpr={cinematic ? [1, 1.45] : [1, 1.2]} gl={{ antialias: true }} shadows={cinematic}
+          fallback={<p className="campus-fallback">WebGL is unavailable. Open the floor map to view the layout.</p>}>
+          <PerspectiveCamera makeDefault position={[-4.5, 1.62, 24]} fov={67} near={0.06} far={156} />
+          <Atmosphere />
+          <fog attach="fog" args={['#9ba8a8', 42, 122]} />
+          <hemisphereLight args={['#f1eee0', '#838785', 1.5]} />
+          <directionalLight position={[-26, 38, 29]} color="#ffe4be" intensity={1.65} castShadow={cinematic}
+            shadow-mapSize={[1536, 1536]} shadow-camera-left={-54} shadow-camera-right={54}
+            shadow-camera-top={52} shadow-camera-bottom={-52} shadow-camera-far={129}
+            shadow-normalBias={0.08} shadow-bias={-0.0002} shadow-radius={3} />
           <World />
-          <WalkCamera state={state} updateHud={setPosition} />
+          <Props computerOn={progress.computerOn} mapTaken={progress.mapTaken} cinematic={cinematic} reducedMotion={reducedMotion} />
+          <WalkCamera state={state} updateHud={updateHud} />
         </Canvas>
       </RenderBoundary>
-    </div>
+    </div> : <MapWalkthrough stop={stop} position={position} progress={progress} onVisit={visitStop} onInspect={openPanel} />}
     <div className="campus-location">
-      <p>SUDO CAMPUS FILES</p>
+      <p>CHAPTER 1 / ACCOUNT ZERO</p>
       <h1>{room?.name ?? (isOutside ? 'Academic Block' : layout.floors[floor].name)}</h1>
-      <small>{room ? layout.floors[floor].name : isOutside ? 'SUIIT / Entrance Plaza' : 'SUIIT / Academic Block'}</small>
+      <small>{isOutside ? 'SUIIT / Entrance Plaza' : layout.floors[floor].name}</small>
+      <div className="case-task"><strong>{progress.found.length}/3 Clues found</strong><span>{objective(progress)}</span></div>
     </div>
     <button className="campus-map-button" type="button" onClick={toggleMap} aria-expanded={mapOpen}>Map <kbd>M</kbd></button>
-    {!mapOpen && <><div className="campus-crosshair" aria-hidden="true" /><TouchPad state={state} /></>}
-    <div className="campus-controls">
+    {!mapOpen && !panel && <>
+      {canRender && <><div className="campus-crosshair" aria-hidden="true" /><TouchPad state={state} /></>}
+      {target && <button className="case-interact" type="button" onClick={() => action('KeyE')}><kbd>E</kbd> {target.label}</button>}
+      <div className="case-dock" aria-label="Case tools">
+        <button type="button" onClick={() => openPanel('bag')}>Evidence Bag <kbd>B</kbd></button>
+        <button type="button" onClick={() => openPanel('phone')}>Phone <kbd>P</kbd></button>
+        <button type="button" onClick={() => openPanel('hint')}>Hint</button>
+        {canRender && <button type="button" onClick={() => openPanel('quality')}>Graphics</button>}
+      </div>
+    </>}
+    {canRender && <div className="campus-controls">
       <span className="desktop-controls">WASD / arrows to walk · Click to look · Esc to release mouse</span>
       <span className="mobile-controls">Hold to walk · Drag the scene to look</span>
       <div aria-label="Jump to floor">{layout.floors.map((f, i) =>
         <button key={f.name} type="button" title={f.name} aria-label={'Jump to ' + f.name} aria-pressed={floor === i} onClick={() => jump(i)}>{i + 1}</button>)}</div>
-    </div>
+    </div>}
     {mapOpen && <section className="campus-map" aria-label="Campus floor map">
       <div className="map-heading"><h2>Campus map</h2><button type="button" onClick={toggleMap}>Close</button></div>
       <div className="map-tabs">{layout.floors.map((f, i) =>
         <button type="button" key={f.name} aria-pressed={selected === i} onClick={() => setSelected(i)}>{f.name}</button>)}</div>
-      <CampusMap selected={selected} position={position} />
+      <CampusMap selected={selected} position={position} progress={progress} />
     </section>}
+    {panel && <CasePanel panel={panel} progress={progress} onProgress={changeProgress}
+      onClose={closePanel} onMap={openMap} cinematic={cinematic} onQuality={setCinematic} />}
   </div>;
 }
 

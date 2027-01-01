@@ -18,7 +18,10 @@ Open the URL printed by Vite and choose **Game**, or append `#game` to the URL. 
 - WASD or arrow keys move. Click the viewport to capture the mouse and look around. Esc releases the mouse. Drag-to-look is available if capture is unavailable.
 - On touchscreens, hold the directional controls to move and drag the scene to look.
 - Press 1, 2 or 3 to jump to a floor and M to toggle the map. Both stairwells connect all three floors.
-- The Game Mode release is the campus structure. Chapter puzzles and progression have their own approval stages.
+- In Chapter 1, press E near a highlighted object to inspect it. Press P for your phone, B for Evidence Bag and H for hints. Collect the map at the security desk, then follow the Admin Office marker.
+- Save data stays in the browser. Clear the `sudo-campus-files-progress-v1` local storage entry to reset the chapter.
+- Browsers without WebGL can complete the same chapter with location buttons in Map Walkthrough. Chapter 2 starts at the kiosk after approval and implementation.
+- Graphics starts in Balanced mode. Cinematic adds soft shadows, a local planar floor reflection, dust, translucent light shafts, color grading, and a light temporal trail during camera motion. Reduced-motion settings suppress character idle movement and camera trails. The procedural HDR environment, instancing and PBR materials are available in both modes.
 
 ## Edit the campus
 
@@ -32,4 +35,4 @@ All architectural measurements and placements are in `game/layout.json`. Coordin
 
 The 64 × 34 m footprint, stair runs, window rhythm and unspecified room positions are approximate. The reference photos guide the cream and terracotta facade, courtyards and open galleries. The model uses original geometry and simple materials.
 
-Run `npm test` to check routes to every room, doors and gates in both directions, both stairwells, exterior wall collision and the floor openings.
+Run `npm test` to check campus routes and collision, the three physical clue targets, decoder input, location validation and restoring saved progress. The CCTV console currently displays a fictional camera directory. Footage review belongs to Chapter 5.

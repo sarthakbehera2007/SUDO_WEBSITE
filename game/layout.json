@@ -1,69 +1,522 @@
 {
-  "width": 64, "depth": 34, "storey": 3.6,
-  "wall": 0.18, "slab": 0.24, "doorWidth": 1.6, "doorHeight": 2.3,
-  "plot": [-37, -22, 37, 29],
-  "outsideSpawn": [-4.5, 24],
-  "floorSpawns": [[0, 13.5], [0, 7.7], [0, 7.7]],
+  "width": 64,
+  "depth": 34,
+  "storey": 3.6,
+  "wall": 0.18,
+  "slab": 0.24,
+  "doorWidth": 1.6,
+  "doorHeight": 2.3,
+  "plot": [
+    -53,
+    -36,
+    53,
+    49
+  ],
+  "outsideSpawn": [
+    -4.5,
+    24
+  ],
+  "floorSpawns": [
+    [
+      0,
+      13.5
+    ],
+    [
+      0,
+      7.7
+    ],
+    [
+      0,
+      7.7
+    ]
+  ],
   "gates": [
-    {"name": "ENTRY", "x": -4.5, "width": 2.8},
-    {"name": "EXIT", "x": 4.5, "width": 2.8}
+    {
+      "name": "ENTRY",
+      "x": -4.5,
+      "width": 2.8
+    },
+    {
+      "name": "EXIT",
+      "x": 4.5,
+      "width": 2.8
+    }
   ],
   "gardens": [
-    {"name": "Central Garden", "rect": [-8, -6, 8, 4]},
-    {"name": "East Garden", "rect": [11, -6, 20, 4]}
+    {
+      "name": "Central Garden",
+      "rect": [
+        -8,
+        -6,
+        8,
+        4
+      ]
+    },
+    {
+      "name": "East Garden",
+      "rect": [
+        11,
+        -6,
+        20,
+        4
+      ]
+    }
   ],
   "stairs": [
-    {"name": "West Stair", "rect": [-29, -6.5, -26, 2.5], "steps": 21},
-    {"name": "East Stair", "rect": [24, -6.5, 27, 2.5], "steps": 21}
+    {
+      "name": "West Stair",
+      "rect": [
+        -29,
+        -6.5,
+        -26,
+        2.5
+      ],
+      "steps": 21
+    },
+    {
+      "name": "East Stair",
+      "rect": [
+        24,
+        -6.5,
+        27,
+        2.5
+      ],
+      "steps": 21
+    }
   ],
   "floors": [
-    {"name": "Ground floor", "rooms": [
-      {"name": "Director's Office", "kind": "office", "rect": [-22, 10, -13, 17], "door": "north"},
-      {"name": "Admin Office", "kind": "office", "rect": [-22, -2, -13, 6], "door": "south"},
-      {"name": "Ground Library", "kind": "library", "rect": [-32, -17, -24.8, -9.7], "door": "south"},
-      {"name": "Lab 01", "kind": "lab", "rect": [-24.55, -17, -11.5, -9.7], "door": "south"},
-      {"name": "Faculty Office", "kind": "office", "rect": [-8, -17, 8, -9.7], "door": "south"},
-      {"name": "Placement Office", "kind": "office", "rect": [8, 10, 14, 17], "door": "north"},
-      {"name": "Classroom G1", "kind": "class", "rect": [14.25, 10, 22, 17], "door": "north"},
-      {"name": "Classroom G2", "kind": "class", "rect": [22.25, 10, 32, 17], "door": "north"},
-      {"name": "Electronics Lab", "kind": "lab", "rect": [10, -17, 21.75, -9.7], "door": "south"},
-      {"name": "Electrical Lab", "kind": "lab", "rect": [22, -17, 32, -9.7], "door": "south"},
-      {"name": "Toilets", "kind": "utility", "rect": [28.5, -7.5, 32, -2.4], "door": "west"},
-      {"name": "Classroom G3", "kind": "class", "rect": [27.5, -2.15, 32, 6], "door": "south"}
-    ]},
-    {"name": "First floor", "rooms": [
-      {"name": "Server Room", "kind": "lab", "rect": [-22, 10, -13, 17], "door": "north"},
-      {"name": "Seminar Hall", "kind": "class", "rect": [-12.5, 10, 7.75, 17], "door": "north"},
-      {"name": "Physics Lab", "kind": "lab", "rect": [8, 10, 14, 17], "door": "north"},
-      {"name": "Classroom 101", "kind": "class", "rect": [14.25, 10, 22, 17], "door": "north"},
-      {"name": "Classroom 102", "kind": "class", "rect": [22.25, 10, 32, 17], "door": "north"},
-      {"name": "Classroom 103", "kind": "class", "rect": [-32, -17, -24.8, -9.7], "door": "south"},
-      {"name": "Lab 02", "kind": "lab", "rect": [-24.55, -17, -18, -9.7], "door": "south"},
-      {"name": "Lab 03", "kind": "lab", "rect": [-17.75, -17, -11.5, -9.7], "door": "south"},
-      {"name": "Faculty Wing", "kind": "office", "rect": [-8, -17, 8, -9.7], "door": "south"},
-      {"name": "Network Lab", "kind": "lab", "rect": [10, -17, 15.5, -9.7], "door": "south"},
-      {"name": "Main Library", "kind": "library", "rect": [15.75, -17, 21.75, -9.7], "door": "south"},
-      {"name": "Classroom 104", "kind": "class", "rect": [22, -17, 32, -9.7], "door": "south"},
-      {"name": "CCTV Room", "kind": "office", "rect": [-22, -2, -13, 6], "door": "south"},
-      {"name": "Toilets", "kind": "utility", "rect": [28.5, -7.5, 32, -2.4], "door": "west"},
-      {"name": "Classroom 105", "kind": "class", "rect": [27.5, -2.15, 32, 6], "door": "south"}
-    ]},
-    {"name": "Second floor", "rooms": [
-      {"name": "Exam Cell", "kind": "office", "rect": [-22, 10, -13, 17], "door": "north"},
-      {"name": "Upper Library", "kind": "library", "rect": [-12.5, 10, 7.75, 17], "door": "north"},
-      {"name": "Placement Cell", "kind": "office", "rect": [8, 10, 14, 17], "door": "north"},
-      {"name": "Classroom 201", "kind": "class", "rect": [14.25, 10, 22, 17], "door": "north"},
-      {"name": "Classroom 202", "kind": "class", "rect": [22.25, 10, 32, 17], "door": "north"},
-      {"name": "Classroom 203", "kind": "class", "rect": [-32, -17, -24.8, -9.7], "door": "south"},
-      {"name": "Upper Computer Lab", "kind": "lab", "rect": [-24.55, -17, -11.5, -9.7], "door": "south"},
-      {"name": "Classroom 204", "kind": "class", "rect": [-8, -17, 8, -9.7], "door": "south"},
-      {"name": "Toilets", "kind": "utility", "rect": [28.5, -7.5, 32, -2.4], "door": "west"}
-    ]}
+    {
+      "name": "Ground floor",
+      "rooms": [
+        {
+          "name": "Director's Office",
+          "kind": "office",
+          "rect": [
+            -22,
+            10,
+            -13,
+            17
+          ],
+          "door": "north"
+        },
+        {
+          "name": "Admin Office",
+          "kind": "office",
+          "rect": [
+            -22,
+            -2,
+            -13,
+            6
+          ],
+          "door": "south"
+        },
+        {
+          "name": "Ground Library",
+          "kind": "library",
+          "rect": [
+            -32,
+            -17,
+            -24.8,
+            -9.7
+          ],
+          "door": "south"
+        },
+        {
+          "name": "Lab 01",
+          "kind": "lab",
+          "rect": [
+            -24.55,
+            -17,
+            -11.5,
+            -9.7
+          ],
+          "door": "south"
+        },
+        {
+          "name": "Faculty Office",
+          "kind": "office",
+          "rect": [
+            -8,
+            -17,
+            8,
+            -9.7
+          ],
+          "door": "south"
+        },
+        {
+          "name": "Placement Office",
+          "kind": "office",
+          "rect": [
+            8,
+            10,
+            14,
+            17
+          ],
+          "door": "north"
+        },
+        {
+          "name": "Classroom G1",
+          "kind": "class",
+          "rect": [
+            14.25,
+            10,
+            22,
+            17
+          ],
+          "door": "north"
+        },
+        {
+          "name": "Classroom G2",
+          "kind": "class",
+          "rect": [
+            22.25,
+            10,
+            32,
+            17
+          ],
+          "door": "north"
+        },
+        {
+          "name": "Electronics Lab",
+          "kind": "lab",
+          "rect": [
+            10,
+            -17,
+            21.75,
+            -9.7
+          ],
+          "door": "south"
+        },
+        {
+          "name": "Electrical Lab",
+          "kind": "lab",
+          "rect": [
+            22,
+            -17,
+            32,
+            -9.7
+          ],
+          "door": "south"
+        },
+        {
+          "name": "Toilets",
+          "kind": "utility",
+          "rect": [
+            28.5,
+            -7.5,
+            32,
+            -2.4
+          ],
+          "door": "west"
+        },
+        {
+          "name": "Classroom G3",
+          "kind": "class",
+          "rect": [
+            27.5,
+            -2.15,
+            32,
+            6
+          ],
+          "door": "south"
+        }
+      ]
+    },
+    {
+      "name": "First floor",
+      "rooms": [
+        {
+          "name": "Server Room",
+          "kind": "lab",
+          "rect": [
+            -22,
+            10,
+            -13,
+            17
+          ],
+          "door": "north"
+        },
+        {
+          "name": "Seminar Hall",
+          "kind": "class",
+          "rect": [
+            -12.5,
+            10,
+            7.75,
+            17
+          ],
+          "door": "north"
+        },
+        {
+          "name": "Physics Lab",
+          "kind": "lab",
+          "rect": [
+            8,
+            10,
+            14,
+            17
+          ],
+          "door": "north"
+        },
+        {
+          "name": "Classroom 101",
+          "kind": "class",
+          "rect": [
+            14.25,
+            10,
+            22,
+            17
+          ],
+          "door": "north"
+        },
+        {
+          "name": "Classroom 102",
+          "kind": "class",
+          "rect": [
+            22.25,
+            10,
+            32,
+            17
+          ],
+          "door": "north"
+        },
+        {
+          "name": "Classroom 103",
+          "kind": "class",
+          "rect": [
+            -32,
+            -17,
+            -24.8,
+            -9.7
+          ],
+          "door": "south"
+        },
+        {
+          "name": "Lab 02",
+          "kind": "lab",
+          "rect": [
+            -24.55,
+            -17,
+            -18,
+            -9.7
+          ],
+          "door": "south"
+        },
+        {
+          "name": "Lab 03",
+          "kind": "lab",
+          "rect": [
+            -17.75,
+            -17,
+            -11.5,
+            -9.7
+          ],
+          "door": "south"
+        },
+        {
+          "name": "Faculty Wing",
+          "kind": "office",
+          "rect": [
+            -8,
+            -17,
+            8,
+            -9.7
+          ],
+          "door": "south"
+        },
+        {
+          "name": "Network Lab",
+          "kind": "lab",
+          "rect": [
+            10,
+            -17,
+            15.5,
+            -9.7
+          ],
+          "door": "south"
+        },
+        {
+          "name": "Main Library",
+          "kind": "library",
+          "rect": [
+            15.75,
+            -17,
+            21.75,
+            -9.7
+          ],
+          "door": "south"
+        },
+        {
+          "name": "Classroom 104",
+          "kind": "class",
+          "rect": [
+            22,
+            -17,
+            32,
+            -9.7
+          ],
+          "door": "south"
+        },
+        {
+          "name": "CCTV Room",
+          "kind": "office",
+          "rect": [
+            -22,
+            -2,
+            -13,
+            6
+          ],
+          "door": "south"
+        },
+        {
+          "name": "Toilets",
+          "kind": "utility",
+          "rect": [
+            28.5,
+            -7.5,
+            32,
+            -2.4
+          ],
+          "door": "west"
+        },
+        {
+          "name": "Classroom 105",
+          "kind": "class",
+          "rect": [
+            27.5,
+            -2.15,
+            32,
+            6
+          ],
+          "door": "south"
+        }
+      ]
+    },
+    {
+      "name": "Second floor",
+      "rooms": [
+        {
+          "name": "Exam Cell",
+          "kind": "office",
+          "rect": [
+            -22,
+            10,
+            -13,
+            17
+          ],
+          "door": "north"
+        },
+        {
+          "name": "Upper Library",
+          "kind": "library",
+          "rect": [
+            -12.5,
+            10,
+            7.75,
+            17
+          ],
+          "door": "north"
+        },
+        {
+          "name": "Placement Cell",
+          "kind": "office",
+          "rect": [
+            8,
+            10,
+            14,
+            17
+          ],
+          "door": "north"
+        },
+        {
+          "name": "Classroom 201",
+          "kind": "class",
+          "rect": [
+            14.25,
+            10,
+            22,
+            17
+          ],
+          "door": "north"
+        },
+        {
+          "name": "Classroom 202",
+          "kind": "class",
+          "rect": [
+            22.25,
+            10,
+            32,
+            17
+          ],
+          "door": "north"
+        },
+        {
+          "name": "Classroom 203",
+          "kind": "class",
+          "rect": [
+            -32,
+            -17,
+            -24.8,
+            -9.7
+          ],
+          "door": "south"
+        },
+        {
+          "name": "Upper Computer Lab",
+          "kind": "lab",
+          "rect": [
+            -24.55,
+            -17,
+            -11.5,
+            -9.7
+          ],
+          "door": "south"
+        },
+        {
+          "name": "Classroom 204",
+          "kind": "class",
+          "rect": [
+            -8,
+            -17,
+            8,
+            -9.7
+          ],
+          "door": "south"
+        },
+        {
+          "name": "Toilets",
+          "kind": "utility",
+          "rect": [
+            28.5,
+            -7.5,
+            32,
+            -2.4
+          ],
+          "door": "west"
+        }
+      ]
+    }
   ],
   "lobby": {
     "desks": [
-      {"name": "Security Reception", "rect": [-9, 13, -6.3, 14.2]},
-      {"name": "Attendance Kiosk", "rect": [6.6, 13, 7.4, 13.65]}
+      {
+        "name": "Security Reception",
+        "rect": [
+          -9,
+          13,
+          -6.3,
+          14.2
+        ]
+      },
+      {
+        "name": "Attendance Kiosk",
+        "rect": [
+          6.6,
+          13,
+          7.4,
+          13.65
+        ]
+      }
     ]
   }
 }
